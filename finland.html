@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DarkNight — Pulse, Finland</title>
+  <meta name="description" content="Finland-connected Pulse waitlist. Same DarkNight methods: SOPs, board packs, governance tools. KSA/GCC first." />
+  <meta property="og:title" content="DarkNight — Pulse, Finland" />
+  <meta property="og:description" content="Finland-connected professionals join the same Pulse waitlist." />
+  <style>
+    :root { --bg:#0B0D10; --fg:#F2F4F7; --muted:#A8B0BC; --line:#2A3340; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, #1A2330 0%, var(--bg) 55%);
+      color: var(--fg); display: flex; align-items: center; justify-content: center;
+      padding: 48px 24px;
+    }
+    main { max-width: 720px; width: 100%; }
+    .brand-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 48px; }
+    .mark { font-weight: 800; letter-spacing: -0.04em; font-size: 28px; }
+    .geo {
+      font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); border: 1px solid var(--line); padding: 4px 8px;
+    }
+    h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.05; font-weight: 600; margin: 0 0 20px; }
+    p { color: var(--muted); font-size: 18px; line-height: 1.5; margin: 0 0 16px; max-width: 36em; }
+    .esp-embed {
+      margin-top: 28px; padding: 22px; border: 1px solid var(--line);
+      color: var(--muted); font-size: 15px;
+    }
+    .embeddable-buttondown-form { display: grid; gap: 16px; }
+    .field { display: grid; gap: 6px; }
+    .row { display: grid; gap: 16px; }
+    @media (min-width: 560px) {
+      .row { grid-template-columns: 1fr 1fr; }
+    }
+    label { font-size: 13px; color: var(--muted); }
+    input[type="text"],
+    input[type="email"],
+    select,
+    textarea {
+      width: 100%; background: #12161c; border: 1px solid var(--line);
+      color: var(--fg); padding: 12px 14px; font: inherit; font-size: 16px;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    input[type="submit"] {
+      margin-top: 4px; padding: 14px 22px; border: 1px solid var(--line);
+      background: transparent; color: var(--fg); font: inherit; font-size: 15px;
+      cursor: pointer;
+    }
+    input[type="submit"]:hover { border-color: #5A6575; }
+    .note { font-size: 13px; color: #7A8494; margin: 4px 0 0; }
+    .esp-embed a { color: #7A8494; }
+    .rule { height: 1px; background: var(--line); margin: 40px 0; border: 0; }
+    ul { padding-left: 1.1em; color: var(--muted); line-height: 1.6; }
+    footer { margin-top: 48px; color: #7A8494; font-size: 13px; }
+    footer a { color: #7A8494; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand-row">
+      <div class="mark">DN</div>
+      <span class="geo">Finland</span>
+    </div>
+    <h1>The real work starts after hours.</h1>
+    <p>DarkNight is a professional execution system — free SOPs, board packs, and governance tools. KSA/GCC first.</p>
+    <p>Pulse is the weekly bundle: one method, one worked example, one checklist before anything reaches an exec committee. This page is the Finland-connected intake for that same waitlist — not a separate product.</p>
+    <div class="esp-embed">
+      <form
+        action="https://buttondown.com/api/emails/embed-subscribe/user14"
+        method="post"
+        class="embeddable-buttondown-form"
+      >
+        <div class="row">
+          <div class="field">
+            <label for="bd-name">Name</label>
+            <input type="text" name="metadata__name" id="bd-name" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="bd-email">Work email</label>
+            <input type="email" name="email" id="bd-email" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="bd-org">Organisation</label>
+            <input type="text" name="metadata__organization" id="bd-org" autocomplete="organization" required />
+          </div>
+          <div class="field">
+            <label for="bd-role">Role</label>
+            <input type="text" name="metadata__role" id="bd-role" autocomplete="organization-title" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="bd-fi">Finland connection</label>
+          <select name="metadata__finland_context" id="bd-fi" required>
+            <option value="" selected disabled>Select one</option>
+            <option value="based_in_finland">Based in Finland</option>
+            <option value="finnish_organisation">Finnish organisation or Finland office</option>
+            <option value="finland_or_nordic_desk">Finland or Nordic desk, based elsewhere</option>
+            <option value="delivering_into_finland">Advising or delivering into Finland</option>
+            <option value="other_finland_connected">Other Finland-connected work</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bd-notes">Context (optional)</label>
+          <textarea name="metadata__notes" id="bd-notes" maxlength="500" placeholder="What should reach an exec committee, or how Finland sits in the work."></textarea>
+        </div>
+        <input type="hidden" name="tag" value="finland" />
+        <input type="hidden" name="metadata__source" value="finland-page" />
+        <input type="hidden" name="metadata__geo" value="Finland" />
+        <input type="submit" value="Join Pulse waitlist" />
+        <p class="note">Same Buttondown list as the main Pulse waitlist. Submissions are tagged finland.</p>
+        <p class="note">
+          <a href="https://buttondown.com/refer/user14" target="_blank" rel="noopener noreferrer">
+            Powered by Buttondown.
+          </a>
+        </p>
+      </form>
+    </div>
+    <hr class="rule" />
+    <ul>
+      <li>Free forever — no paywalls on professional knowledge</li>
+      <li>Sponsors never control conclusions</li>
+      <li>No face. No employer marks. Methods only.</li>
+    </ul>
+    <footer>
+      darknight.online · Professional execution ·
+      <a href="index.html">Pulse waitlist</a>
+    </footer>
+  </main>
+</body>
+</html>
