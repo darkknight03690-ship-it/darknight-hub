@@ -21,12 +21,26 @@
     h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.05; font-weight: 600; margin: 0 0 20px; }
     p { color: var(--muted); font-size: 18px; line-height: 1.5; margin: 0 0 16px; max-width: 36em; }
     .esp-embed {
-      margin-top: 28px; padding: 14px 22px; border: 1px solid var(--line);
+      margin-top: 28px; padding: 22px; border: 1px solid var(--line);
       color: var(--muted); font-size: 15px;
     }
+    .esp-embed a { color: #7A8494; }
+    .esp-embed label { display: block; font-size: 13px; margin-bottom: 6px; }
+    .esp-embed input[type="email"] {
+      width: 100%; max-width: 28em; background: #12161c; border: 1px solid var(--line);
+      color: var(--fg); padding: 12px 14px; font: inherit; font-size: 16px;
+    }
+    .esp-embed input[type="submit"] {
+      display: block; margin-top: 12px; padding: 14px 22px; border: 1px solid var(--line);
+      background: transparent; color: var(--fg); font: inherit; font-size: 15px;
+      cursor: pointer;
+    }
+    .esp-embed input[type="submit"]:hover { border-color: #5A6575; }
+    .esp-embed p { font-size: 13px; color: #7A8494; margin: 12px 0 0; }
     .rule { height: 1px; background: var(--line); margin: 40px 0; border: 0; }
     ul { padding-left: 1.1em; color: var(--muted); line-height: 1.6; }
     footer { margin-top: 48px; color: #7A8494; font-size: 13px; }
+    footer a { color: #7A8494; }
   </style>
 </head>
 <body>
@@ -57,7 +71,7 @@
       <li>Sponsors never control conclusions</li>
       <li>No face. No employer marks. Methods only.</li>
     </ul>
-    <footer>darknight.online · Professional execution</footer>
+    <footer>darknight.online · Professional execution · <a href="finland.html">Finland</a></footer>
   </main>
 </body>
 </html>
