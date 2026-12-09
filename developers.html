@@ -47,7 +47,7 @@
     <p>Then open <code>http://localhost:8000</code>. Relative links work under a subpath as well. The Night Desk pages are the files at the root; the previous Pulse waitlist page is preserved under <code>classic/</code>.</p>
     <p>Client rendering uses <code>data.js</code> (example records only) and <code>app.js</code>. The header blob is <code>mascot.js</code> and <code>mascot.css</code>.</p>
     <h2>Open-source backend</h2>
-    <p>An open-source backend is in progress. This page does not list API routes, keys, environments or schemas, because none are published as a supported interface in this repository. If you find a URL that looks like an API, treat it as unsupported until it is documented here.</p>
+    <p>Join the desk is implemented in this repository as Vercel serverless functions plus a Supabase migration. Local run: <code>npm run dev:api</code> and <code>python3 -m http.server 8000</code>. Hosted go-live steps, env names and rollback are in <a class="link" href="docs/join/RUNBOOK.md">docs/join/RUNBOOK.md</a>. Do not put secrets in <code>join-config.js</code>.</p>
     <h2>How to contribute code</h2>
     <ul>
       <li>Open an issue describing the change.</li>
@@ -106,9 +106,12 @@
     </div>
   </div>
 </footer>
+<div class="dock"><a class="btn" href="index.html#join">Join the desk</a></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="mascot.js"></script>
 <script src="motion.js"></script>
+<script src="join-config.js"></script>
+<script src="join.js"></script>
 </body>
 </html>
