@@ -1,0 +1,118 @@
+/* Night Desk motion — cursor, reveal, shimmer. Vanilla CSS. Mascot styles stay in mascot.css. */
+.nd-spot{
+  position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:radial-gradient(560px circle at var(--spot-x,50%) var(--spot-y,20%),rgba(20,195,112,.11),transparent 58%);
+  mix-blend-mode:screen;opacity:0;transition:opacity .35s;
+}
+.nd-cursor-on .nd-spot{opacity:1}
+.nd-cursor,.nd-cursor-ring{
+  position:fixed;top:0;left:0;pointer-events:none;z-index:60;border-radius:50%;
+  opacity:0;will-change:transform;margin:0;
+}
+.nd-cursor{
+  width:8px;height:8px;background:#14C370;box-shadow:0 0 14px rgba(20,195,112,.75);
+}
+.nd-cursor-ring{
+  width:34px;height:34px;border:1px solid rgba(20,195,112,.45);background:transparent;
+}
+.nd-cursor-on .nd-cursor,.nd-cursor-on .nd-cursor-ring{opacity:1}
+.nd-cursor-on .nd-cursor.is-down,.nd-cursor-on .nd-cursor-ring.is-down{transform-origin:center}
+.nd-cursor-on .nd-cursor-ring.is-hot{border-color:rgba(20,195,112,.85)}
+@media(pointer:fine) and (hover:hover){
+  html.nd-cursor-on,html.nd-cursor-on *{cursor:none}
+  html.nd-cursor-on input,html.nd-cursor-on textarea,html.nd-cursor-on select,
+  html.nd-cursor-on input *,html.nd-cursor-on textarea *{cursor:text}
+}
+
+.nd-grain{
+  position:fixed;inset:0;pointer-events:none;z-index:6;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.nd-live .hero::before{
+  transform:translate3d(var(--grid-x,0px),var(--grid-y,0px),0);
+  will-change:transform;
+}
+.nd-live .hero::after{
+  content:"";position:absolute;inset:-18% -10% auto;height:70%;pointer-events:none;
+  background:
+    radial-gradient(ellipse 42% 55% at 72% 28%,rgba(20,195,112,.16),transparent 62%),
+    radial-gradient(ellipse 34% 48% at 18% 70%,rgba(20,195,112,.07),transparent 64%);
+  animation:nd-aurora 18s ease-in-out infinite alternate;
+  mix-blend-mode:screen;
+}
+@keyframes nd-aurora{
+  from{transform:translate3d(-1.6%,-1%,0) scale(1)}
+  to{transform:translate3d(2%,2.2%,0) scale(1.06)}
+}
+
+.nd-live h1 .accent,.nd-live h2 .accent{
+  background-image:linear-gradient(100deg,#0ea85e 0%,#14C370 28%,#9dffd0 50%,#14C370 72%,#0ea85e 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:nd-shimmer 7s linear infinite;
+}
+@keyframes nd-shimmer{to{background-position:-220% 0}}
+
+.nd-word{
+  display:inline-block;
+  opacity:0;
+  transform:translate3d(0,.45em,0);
+  animation:nd-word-in .72s cubic-bezier(.2,.72,.18,1) forwards;
+  animation-delay:calc(var(--i,0) * 58ms);
+}
+@keyframes nd-word-in{to{opacity:1;transform:none}}
+
+.nd-live .card{
+  position:relative;
+  transform:translate3d(0,var(--ty,0px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transform-style:preserve-3d;will-change:transform;
+}
+.nd-live .card:hover{
+  --ty:-4px;
+  transform:translate3d(0,var(--ty,0px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+}
+.nd-live .card::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,40%),rgba(27,217,126,.22),transparent 58%);
+  opacity:0;transition:opacity .22s;mix-blend-mode:screen;
+}
+.nd-live .card:hover::before{opacity:1}
+.nd-live .card > *{position:relative;z-index:1}
+
+.nd-live .btn{transition:background .15s,border-color .15s,color .15s,transform .12s,box-shadow .15s;will-change:transform}
+.nd-live .nav-links a{transition:color .2s,background .2s}
+.nd-live .nav-links a:hover{background:rgba(20,195,112,.1)}
+.nd-live .link{
+  text-decoration:none;
+  background-image:linear-gradient(currentColor,currentColor);
+  background-repeat:no-repeat;background-position:0 100%;background-size:0 1.5px;
+  transition:background-size .25s ease,color .15s;
+}
+.nd-live .link:hover{text-decoration:none;background-size:100% 1.5px}
+.nd-live .foot a{
+  background-image:linear-gradient(var(--green),var(--green));
+  background-repeat:no-repeat;background-position:0 100%;background-size:0 1px;
+  transition:color .15s,background-size .22s;
+}
+.nd-live .foot a:hover{background-size:100% 1px}
+
+.nd-live .nd-reveal{
+  opacity:0;transform:translate3d(0,18px,0);
+}
+.nd-live .nd-reveal.nd-in{
+  opacity:1;transform:none;
+  transition:opacity .75s cubic-bezier(.2,.72,.18,1) var(--d,0ms),transform .75s cubic-bezier(.2,.72,.18,1) var(--d,0ms);
+}
+
+@media(prefers-reduced-motion:reduce){
+  .nd-spot,.nd-cursor,.nd-cursor-ring,.nd-grain,.nd-live .hero::after{display:none!important}
+  .nd-word{opacity:1;transform:none;animation:none}
+  .nd-live h1 .accent,.nd-live h2 .accent{animation:none;background:none;color:var(--green);-webkit-background-clip:initial;background-clip:initial}
+  .nd-reveal{opacity:1!important;transform:none!important}
+  html.nd-cursor-on,html.nd-cursor-on *{cursor:auto}
+}
+@media(pointer:coarse){
+  .nd-spot,.nd-cursor,.nd-cursor-ring{display:none!important}
+  html.nd-cursor-on,html.nd-cursor-on *{cursor:auto}
+}
