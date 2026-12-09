@@ -145,7 +145,9 @@
     }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        en.target.classList.toggle("is-play", en.isIntersecting);
+        if (!en.isIntersecting) return;
+        en.target.classList.add("is-play");
+        io.unobserve(en.target);
       });
     }, { threshold: 0.28 });
     for (var j = 0; j < nodes.length; j++) io.observe(nodes[j]);
