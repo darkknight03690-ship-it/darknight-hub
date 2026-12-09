@@ -33,7 +33,7 @@
 @media(prefers-reduced-motion:no-preference){
   .nd-live .hero::before{transform:translate3d(var(--grid-x,0px),var(--grid-y,0px),0)}
   .nd-live .hero::after{
-    content:"";position:absolute;inset:-12% -8% auto;height:62%;pointer-events:none;
+    content:"";position:absolute;inset:0 0 auto;height:62%;pointer-events:none;
     background:
       radial-gradient(ellipse 42% 55% at 74% 26%,rgba(20,195,112,.14),transparent 64%),
       radial-gradient(ellipse 32% 46% at 16% 72%,rgba(20,195,112,.06),transparent 66%);
@@ -59,10 +59,12 @@
   }
   .nd-live .hero .kicker{animation:nd-in .6s cubic-bezier(.2,.72,.18,1) both}
   .nd-live .hero h1{animation:nd-in .7s .08s cubic-bezier(.2,.72,.18,1) both}
-  .nd-live .lp-hero h1{animation:none;opacity:1;transform:none}
+  .nd-live .lp-hero .kicker,.nd-live .lp-hero h1,.nd-live .lp-hero .lead,.nd-live .lp-hero .actions,.nd-live .lp-hero .hero-sky{
+    animation:none;opacity:1;transform:none
+  }
   .nd-live .hero .lead{animation:nd-in .7s .16s cubic-bezier(.2,.72,.18,1) both}
   .nd-live .hero .actions{animation:nd-in .7s .24s cubic-bezier(.2,.72,.18,1) both}
-  .nd-live .hero .clock,.nd-live .hero .hero-sky{animation:nd-in .7s .14s cubic-bezier(.2,.72,.18,1) both}
+  .nd-live .hero .clock{animation:nd-in .7s .14s cubic-bezier(.2,.72,.18,1) both}
   .nd-live .page-hero .kicker{animation:nd-in .55s cubic-bezier(.2,.72,.18,1) both}
   .nd-live .page-hero h1{animation:nd-in .65s .06s cubic-bezier(.2,.72,.18,1) both}
   .nd-live .page-hero .lead{animation:nd-in .65s .12s cubic-bezier(.2,.72,.18,1) both}
@@ -82,10 +84,9 @@
     transition:color .15s,background-size .22s;
   }
   .nd-live .foot a:hover{background-size:100% 1px}
-  .nd-live .nd-reveal{opacity:0;transform:translate3d(0,14px,0)}
   .nd-live .nd-reveal.nd-in{
-    opacity:1;transform:none;
-    transition:opacity .4s ease var(--d,0ms),transform .4s ease var(--d,0ms);
+    animation:nd-in .4s ease both;
+    animation-delay:var(--d,0ms);
   }
 }
 
