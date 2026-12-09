@@ -23,7 +23,7 @@ html{
 }
 .nd-mascot-fur{fill:currentColor}
 .nd-mascot-inner{fill:#fff;opacity:.32}
-.nd-mascot-sheen{fill:#fff;opacity:.2;pointer-events:none}
+.nd-mascot-sheen{fill:#fff;pointer-events:none}
 .nd-mascot-blush{pointer-events:none}
 .nd-mascot-day{opacity:calc(1 - var(--nd-night,0))}
 .nd-mascot-night{opacity:var(--nd-night,0)}

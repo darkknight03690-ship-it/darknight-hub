@@ -74,9 +74,10 @@
         '<path class="nd-mascot-fur" fill="currentColor" d="M24 11.2 C33.6 11.2 40.2 16.8 41.4 25.6 C42.8 36.8 35.8 45.2 24 45.2 C12.2 45.2 5.2 36.8 6.6 25.6 C7.8 16.8 14.4 11.2 24 11.2 Z"/>' +
         '<ellipse class="nd-mascot-fur" cx="18.2" cy="43.8" rx="3.4" ry="1.7" fill="currentColor"/>' +
         '<ellipse class="nd-mascot-fur" cx="29.8" cy="43.8" rx="3.4" ry="1.7" fill="currentColor"/>' +
-        '<ellipse class="nd-mascot-sheen" cx="20" cy="18.5" rx="11" ry="8" fill="#fff" opacity="0.2"/>' +
+        '<ellipse class="nd-mascot-sheen" cx="14.8" cy="17.8" rx="3.15" ry="2.05" fill="#fff" opacity="0.12"/>' +
+        '<ellipse class="nd-mascot-sheen" cx="14.5" cy="17.55" rx="2.15" ry="1.35" fill="#fff" opacity="0.25"/>' +
         '<g class="nd-mascot-night">' +
-          '<rect x="11.2" y="29.2" width="25.6" height="2.5" rx="1.25" fill="' + EYE + '"/>' +
+          '<path fill="' + EYE + '" d="M8.2 30.4 C8.4 27.55 11.2 26.6 14.4 26.6 H33.6 C36.8 26.6 39.6 27.55 39.8 30.4 C39.6 33.25 36.8 34.2 33.6 34.2 H14.4 C11.2 34.2 8.4 33.25 8.2 30.4 Z"/>' +
         "</g>" +
         '<g class="nd-mascot-day-eyes">' +
           '<ellipse cx="15.8" cy="30.4" rx="5.55" ry="5.95" fill="' + EYE + '"/>' +
@@ -93,9 +94,10 @@
           '<path class="nd-mascot-smile" d="M21 37.6 Q24.4 37.3 27.6 36.2" fill="none" stroke="' + EYE + '" stroke-width="1.35" stroke-linecap="round"/>' +
         "</g>" +
         '<g class="nd-mascot-day">' +
-          '<path class="nd-mascot-grin" d="M20.6 37.4 Q22.5 39.5 24 37.5 Q25.5 39.5 27.4 37.4" fill="none" stroke="' + EYE + '" stroke-width="1.35" stroke-linecap="round"/>' +
+          '<path class="nd-mascot-grin" fill="' + EYE + '" d="M21.3 36.7 C21.3 36.7 22.15 39.85 24 39.85 C25.85 39.85 26.7 36.7 26.7 36.7 C25.55 37.55 22.45 37.55 21.3 36.7 Z"/>' +
+          '<ellipse cx="24.05" cy="38.55" rx="1.25" ry="0.72" fill="#FF8FA3"/>' +
         "</g>" +
-        '<path class="nd-mascot-fang" fill="#F4F4F4" d="M25.4 37.8 L26.15 40 L24.85 38.7 Z"/>' +
+        '<path class="nd-mascot-fang" fill="#F4F4F4" d="M25.55 37.55 L26.25 39.85 L24.95 38.35 Z"/>' +
         '<ellipse class="nd-mascot-blush" cx="11.6" cy="35.8" rx="3.5" ry="2.05" fill="#FF8FA3" opacity="0.4"/>' +
         '<ellipse class="nd-mascot-blush" cx="36.4" cy="35.8" rx="3.5" ry="2.05" fill="#FF8FA3" opacity="0.4"/>' +
         '<g class="nd-mascot-eyes-happy" opacity="0">' +
