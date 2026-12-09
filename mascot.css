@@ -1,0 +1,57 @@
+/* Night Desk bat mascot — decorative SVG companion. */
+.nd-mascot{
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+  line-height:0;
+  flex:none;
+}
+.nd-mascot svg{
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+.nd-mascot-eye{
+  fill:#111111;
+}
+.nd-mascot-eye-blink{
+  transform-box:fill-box;
+  transform-origin:center;
+}
+
+.nd-mascot--hero{
+  width:180px;
+  height:135px;
+  margin:-24px 0 8px;
+}
+.nd-mascot--corner{
+  position:fixed;
+  right:max(16px, env(safe-area-inset-right, 0px));
+  bottom:max(16px, env(safe-area-inset-bottom, 0px));
+  width:64px;
+  height:48px;
+  z-index:8;
+  filter:drop-shadow(0 0 10px #0E0E0E) drop-shadow(0 0 16px #0E0E0E);
+}
+
+@media(max-width:640px){
+  .nd-mascot--hero{
+    width:120px;
+    height:90px;
+    margin:0 auto 14px;
+  }
+  .nd-mascot--corner{
+    width:52px;
+    height:39px;
+    right:max(12px, env(safe-area-inset-right, 0px));
+    bottom:max(12px, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .nd-mascot--hero,
+  .nd-mascot--corner{
+    transform:none;
+  }
+}
