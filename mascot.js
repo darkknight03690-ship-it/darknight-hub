@@ -479,13 +479,6 @@
       var s = size();
       return { x: r.left + (r.width - s) / 2, y: r.top + (r.height - s) / 2, scale: r.width / s };
     }
-    function dockH() {
-      var dock = document.querySelector(".dock");
-      if (!dock) return 0;
-      var cs = window.getComputedStyle(dock);
-      if (cs.display === "none" || cs.position !== "fixed") return 0;
-      return dock.getBoundingClientRect().height || 0;
-    }
     function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
     function spring(cur, vel, target, dt, k, c) {
       var acc = (target - cur) * k - vel * c;
@@ -519,30 +512,41 @@
         lastMood = next;
       }
     }
+    function viewBox() {
+      var vv = window.visualViewport;
+      return {
+        left: vv ? vv.offsetLeft : 0,
+        top: vv ? vv.offsetTop : 0,
+        w: vv ? vv.width : window.innerWidth,
+        h: vv ? vv.height : window.innerHeight
+      };
+    }
     function targetPos() {
       var s = size();
       var pad = 16;
-      var dh = dockH();
       var navH = 72;
-      var mobile = window.innerWidth < 640;
+      var vb = viewBox();
+      var mobile = vb.w < 640;
       var wraps = document.querySelectorAll(".lp .wrap");
-      var wrapR = window.innerWidth - pad;
+      var wrapR = vb.left + vb.w - pad;
       if (wraps.length) wrapR = wraps[0].getBoundingClientRect().right;
       var tx, ty;
       if (mobile) {
-        tx = window.innerWidth - pad - s;
-        ty = window.innerHeight - dh - pad - s;
+        tx = vb.left + vb.w - pad - s;
+        ty = vb.top + vb.h - s - 8;
+        tx = clamp(tx, vb.left + pad, vb.left + vb.w - pad - s);
+        ty = clamp(ty, vb.top + navH + pad, vb.top + vb.h - 8 - s);
       } else {
-        if (window.innerWidth - wrapR >= s + pad) {
-          tx = wrapR + Math.max(8, (window.innerWidth - wrapR - s) / 2);
+        if (vb.w - (wrapR - vb.left) >= s + pad) {
+          tx = wrapR + Math.max(8, (vb.left + vb.w - wrapR - s) / 2);
         } else {
-          tx = window.innerWidth - pad - s;
+          tx = vb.left + vb.w - pad - s;
         }
-        ty = window.innerHeight - pad - s;
+        ty = vb.top + vb.h - pad - s;
         if (active) {
           var r = active.getBoundingClientRect();
-          var mid = r.top + Math.min(Math.max(r.height, 80), window.innerHeight * 0.5) * 0.4;
-          ty = clamp(mid - s / 2, navH + pad, window.innerHeight - pad - s);
+          var mid = r.top + Math.min(Math.max(r.height, 80), vb.h * 0.5) * 0.4;
+          ty = clamp(mid - s / 2, navH + pad, vb.top + vb.h - pad - s);
         }
       }
       return { x: tx, y: ty, scale: 1 };
@@ -658,6 +662,10 @@
       if (mood === "nudge") {
         x += Math.sin(now / 180) * 3;
       }
+      var sNow = size();
+      var vbNow = viewBox();
+      x = clamp(x, vbNow.left + 8, vbNow.left + vbNow.w - 8 - sNow);
+      y = clamp(y, vbNow.top + 8, vbNow.top + vbNow.h - 8 - sNow);
 
       if (!out && Math.hypot(x - dest.x, y - dest.y) < 3 && Math.abs(vx) < 12) {
         wrap.classList.add("is-home");

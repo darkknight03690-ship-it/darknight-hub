@@ -138,13 +138,16 @@
 
 @media(pointer:coarse){
   .nd-buddy.is-out .nd-buddy-x{opacity:.85;pointer-events:auto}
+  .nd-buddy.is-out .nd-mascot{pointer-events:none;cursor:default}
 }
 @media(max-width:639px){
-  .nd-buddy{width:44px;height:44px}
+  .nd-buddy{width:44px;height:44px;z-index:26}
   .nd-buddy-bubble{
     right:0;top:auto;bottom:100%;
     margin:0 0 8px 0;
     border-radius:12px 12px 12px 4px;
+    white-space:normal;
+    max-width:min(11em, calc(100vw - 72px));
   }
 }
 @media(prefers-reduced-motion:no-preference){

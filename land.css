@@ -4,10 +4,10 @@
   font-family:var(--display);font-weight:500;letter-spacing:-.03em
 }
 .lp em.accent{font-style:italic;font-weight:500;color:var(--green);-webkit-text-fill-color:currentColor}
-.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.sky{position:fixed;inset:0;width:100%;height:100%;height:100dvh;pointer-events:none;z-index:0}
 .lp .nav{position:sticky;z-index:20}
 .lp main,.lp .foot{position:relative;z-index:1}
-.lp{background:
+.lp{min-height:100vh;min-height:100dvh;background:
   linear-gradient(180deg,rgba(14,14,14,calc(1 - var(--dawn,0)*.35)),rgba(8,28,24,calc(var(--dawn,0)*.45))),
   var(--bg)}
 .lp .block{padding:56px 0}
@@ -94,7 +94,7 @@
 .ver-list{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
 .ver-list li{font-size:12px;border:1px solid var(--line-2);border-radius:999px;padding:6px 10px;color:var(--dim)}
 .ver-list .on{border-color:var(--green-line);color:var(--green);background:var(--green-soft)}
-.diff{margin:0;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:grid;gap:4px}
+.diff{margin:0;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:grid;gap:4px;white-space:pre-wrap;overflow-wrap:anywhere}
 .diff .rm,.diff .add{display:block;padding:6px 8px;border-radius:6px}
 .diff .rm{background:rgba(255,80,80,.08);color:#f2b4b4}
 .diff .add{background:var(--green-soft);color:var(--green)}
@@ -148,6 +148,7 @@
   .night-rail{position:relative;top:auto}
   .night-rail a{flex-direction:row;gap:10px;align-items:center}
   .flow{grid-template-columns:repeat(3,1fr)}
+  html:has(body.lp){scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:639px){
   :root{--gutter:16px}
@@ -156,7 +157,10 @@
   .flow{grid-template-columns:repeat(2,1fr)}
   .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(14,14,14,.92);border-top:1px solid var(--line);justify-content:center}
   .dock .btn{width:100%;max-width:480px;min-height:44px}
-  .lp{padding-bottom:72px}
+  .lp{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .snip-hero{min-height:0}
+  .hero-times li,.snip-times li{padding:8px 0;min-height:36px}
+  .lp .nav{background:#121212}
 }
 
 @media(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference){
@@ -174,6 +178,10 @@
   .nd-word{display:inline;animation:lp-word .5s ease both;animation-delay:calc(var(--i,0)*60ms)}
   @keyframes lp-word{from{opacity:.45}to{opacity:1}}
   .nd-live .lp-reveal.nd-in{transition:opacity .4s ease,transform .4s ease}
+  @media(max-width:768px){
+    .nd-live .lp-reveal{opacity:0;transform:translate3d(0,12px,0)}
+    .nd-live .lp-reveal.nd-in{opacity:1;transform:none}
+  }
 
   .snip.is-play .snip-times li.is-now{animation:lp-now 2.4s ease-in-out infinite}
   @keyframes lp-now{0%,70%{box-shadow:none}12%,40%{box-shadow:inset 3px 0 0 var(--green)}}
@@ -245,7 +253,10 @@
   .snip.is-play .snip-commits li:nth-child(3){animation-delay:.24s}
   @keyframes lp-row{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 
-  .flow li{animation:lp-flow .5s ease both;animation-timeline:view();animation-range:entry 10% cover 40%}
+  .flow li{animation:lp-flow .5s ease both}
+  @supports(animation-timeline:view()){
+    .flow li{animation-timeline:view();animation-range:entry 10% cover 40%}
+  }
   @keyframes lp-flow{from{border-color:var(--line)}to{border-color:var(--green-line)}}
 }
 
