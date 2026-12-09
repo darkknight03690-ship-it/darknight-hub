@@ -179,14 +179,12 @@
   @keyframes lp-now{0%,70%{box-shadow:none}12%,40%{box-shadow:inset 3px 0 0 var(--green)}}
 
   .snip.is-play .snip-type .type-line{
-    display:inline-block;overflow:hidden;white-space:nowrap;max-width:0;
-    border-right:1px solid var(--green);vertical-align:bottom;
-    animation:lp-type 1.6s steps(28,end) both, lp-caret .8s step-end 1.6s infinite
+    display:inline;border-right:1px solid var(--green);
+    animation:lp-feed .5s ease both, lp-caret .8s step-end .5s infinite
   }
   .snip.is-play .snip-brief .type-line{animation:lp-feed .5s ease both}
   .snip.is-play .snip-brief .type-line.d2{animation-delay:.2s}
   .snip.is-play .snip-brief .type-line.d3{animation-delay:.4s}
-  @keyframes lp-type{from{max-width:0}to{max-width:42ch}}
   @keyframes lp-caret{50%{border-color:transparent}}
 
   .snip.is-play .snip-slides .slide{animation:lp-deck .7s ease both}
