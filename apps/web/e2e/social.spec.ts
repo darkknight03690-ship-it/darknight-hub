@@ -72,11 +72,14 @@ test.describe("Profile, About and Messenger", () => {
     const file = path.join(artifactDir, "chat-dot.png");
     fs.writeFileSync(file, png);
     await page.locator('input[type="file"]').setInputFiles(file);
+    await expect(page.getByTestId("pending-attachments")).toHaveText(/Ready to send: chat-dot\.png/, { timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
     const note = `EXAMPLE: attaching the SOP tracker ${Date.now()}`;
     await page.getByLabel("Message").fill(note);
     await page.getByRole("button", { name: "Send" }).click();
-    await expect(page.getByRole("paragraph").filter({ hasText: note })).toBeVisible();
-    await expect(page.getByRole("button", { name: "chat-dot.png" }).first()).toBeVisible();
+    const sent = page.getByRole("paragraph").filter({ hasText: note });
+    await expect(sent).toBeVisible({ timeout: 15_000 });
+    await expect(sent.locator("xpath=..").getByRole("button", { name: "chat-dot.png" })).toBeVisible();
     await shot(page, "messenger-attachment");
 
     const lena = await browser.newContext();

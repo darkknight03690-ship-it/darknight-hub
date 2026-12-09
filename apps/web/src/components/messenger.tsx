@@ -51,6 +51,17 @@ function titleOf(row: ConvoRow) {
   return row.other_name || "Direct message";
 }
 
+function RelativeTime({ iso, addSuffix = false }: { iso: string; addSuffix?: boolean }) {
+  const [label, setLabel] = useState<string | null>(null);
+  useEffect(() => {
+    const write = () => setLabel(formatDistanceToNowStrict(new Date(iso), { addSuffix }));
+    write();
+    const id = window.setInterval(write, 30_000);
+    return () => window.clearInterval(id);
+  }, [iso, addSuffix]);
+  return <time dateTime={iso}>{label ?? "\u00a0"}</time>;
+}
+
 export function Messenger({
   meId,
   meName,
@@ -71,6 +82,7 @@ export function Messenger({
   const [body, setBody] = useState("");
   const [replyTo, setReplyTo] = useState<Msg | null>(null);
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
+  const [attaching, setAttaching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [typing, setTyping] = useState<string[]>([]);
@@ -194,17 +206,23 @@ export function Messenger({
 
   async function attach(files: FileList | null) {
     if (!files?.length || !selectedId) return;
+    setAttaching(true);
+    setError(null);
     const next: ChatAttachment[] = [];
-    for (const file of Array.from(files).slice(0, 4)) {
-      const path = `${selectedId}/${meId}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]+/g, "-")}`;
-      const { error: upErr } = await supabase.storage.from("chat").upload(path, file, { upsert: false });
-      if (upErr) {
-        setError(upErr.message);
-        return;
+    try {
+      for (const file of Array.from(files).slice(0, 4)) {
+        const path = `${selectedId}/${meId}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]+/g, "-")}`;
+        const { error: upErr } = await supabase.storage.from("chat").upload(path, file, { upsert: false });
+        if (upErr) {
+          setError(upErr.message);
+          return;
+        }
+        next.push({ path, name: file.name, mime: file.type, size: file.size });
       }
-      next.push({ path, name: file.name, mime: file.type, size: file.size });
+      setAttachments((current) => [...current, ...next].slice(0, 4));
+    } finally {
+      setAttaching(false);
     }
-    setAttachments((current) => [...current, ...next].slice(0, 4));
   }
 
   async function signed(path: string) {
@@ -335,9 +353,9 @@ export function Messenger({
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-2">
                   <span className="truncate font-semibold">{titleOf(row)}</span>
-                  <time className="shrink-0 text-[11px] text-[#c8c8c8]">
-                    {formatDistanceToNowStrict(new Date(row.last_at), { addSuffix: false })}
-                  </time>
+                  <span className="shrink-0 text-[11px] text-[#c8c8c8]">
+                    <RelativeTime iso={row.last_at} />
+                  </span>
                 </span>
                 <span className="flex items-center justify-between gap-2 text-sm text-[#c8c8c8]">
                   <span className="truncate">{row.last_body || "No messages yet"}</span>
@@ -445,7 +463,7 @@ export function Messenger({
                   ))}
                 </div>
                 <p className="mt-1 text-[11px] text-[#c8c8c8]">
-                  {seen ? "Seen" : formatDistanceToNowStrict(new Date(m.created_at), { addSuffix: true })}
+                  {seen ? "Seen" : <RelativeTime iso={m.created_at} addSuffix />}
                   {mine && !m.deleted_at ? (
                     <>
                       {" · "}
@@ -519,12 +537,14 @@ export function Messenger({
             placeholder="Message"
             aria-label="Message"
           />
-          <Button type="submit" disabled={busy}>
-            Send
+          <Button type="submit" disabled={busy || attaching}>
+            {attaching ? "Attaching…" : "Send"}
           </Button>
         </form>
-        {attachments.length ? (
-          <p className="px-4 pb-3 text-xs text-[#c8c8c8]">{attachments.map((item) => item.name).join(", ")}</p>
+        {attaching || attachments.length ? (
+          <p className="px-4 pb-3 text-xs text-[#c8c8c8]" aria-live="polite" data-testid="pending-attachments">
+            {attaching ? "Uploading file…" : `Ready to send: ${attachments.map((item) => item.name).join(", ")}`}
+          </p>
         ) : null}
       </section>
     </div>
