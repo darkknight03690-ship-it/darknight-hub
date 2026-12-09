@@ -18,6 +18,10 @@ a{color:inherit}
 .skip:focus{left:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* example banner — used on optional live-desk pages that still carry the note */
+.banner{background:var(--green-soft);border-bottom:1px solid var(--green-line);color:var(--text);font-size:13px;text-align:center;padding:8px 16px}
+.banner strong{color:var(--green)}
+
 /* nav */
 .nav{position:sticky;top:0;z-index:20;background:rgba(14,14,14,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
@@ -211,5 +215,14 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--fg);border:
   .brand-sub{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.card:hover{transform:none}}
+.stack-form{display:grid;gap:14px;max-width:640px}
+.stack-form label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.stack-form input,.stack-form select,.stack-form textarea{width:100%;margin-top:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line-2);border-radius:12px;padding:11px 12px;font:inherit}
+.stack-form textarea{min-height:120px}
+.ack{display:flex;gap:12px;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:500;font-size:14px;color:var(--text)}
+.ack input{width:auto;flex:none;margin-top:4px}
+code{font-size:13px;color:var(--green)}
+#live-note{margin-top:16px}
+
 .nav .btn.sm{white-space:nowrap;flex:none}
 @media(max-width:640px){.nav-in{gap:8px}.nav .btn.sm{padding:8px 12px;font-size:13px}.menu-btn{padding:7px 12px;font-size:13px}.brand-name{font-size:17px}}

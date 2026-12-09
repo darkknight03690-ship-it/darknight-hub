@@ -1,0 +1,78 @@
+name: Night Desk social
+
+on:
+  push:
+    paths:
+      - "apps/web/**"
+      - "supabase/**"
+      - ".github/workflows/night-desk-social.yml"
+      - "ARCHITECTURE.md"
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - "supabase/**"
+      - ".github/workflows/night-desk-social.yml"
+      - "ARCHITECTURE.md"
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+
+  supabase-and-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Start local stack
+        run: supabase start
+      - name: Write apps/web env from local stack
+        run: |
+          eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+          cat > apps/web/.env.local <<EOF
+          NEXT_PUBLIC_SUPABASE_URL=$API_URL
+          NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY
+          NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000
+          SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
+          AI_PROVIDER=mock
+          E2E_EMAIL=night.e2e@example.invalid
+          E2E_PASSWORD=NightDesk-E2E-Pass-9
+          EOF
+      - name: Social RLS (pgTAP)
+        run: supabase test db
+      - name: Install web
+        working-directory: apps/web
+        run: npm ci
+      - name: Install Playwright
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end
+        working-directory: apps/web
+        run: npm run test:e2e
+      - name: Stop
+        if: always()
+        run: supabase stop --no-backup

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Toolkit · Night Desk</title>
-<meta name="description" content="Example toolkit detail. Example prototype.">
+<meta name="description" content="Example toolkit detail.">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="mascot.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -34,9 +34,9 @@
     <h1 class="page" id="tk-title">Toolkit</h1>
     <p class="lead" id="tk-summary"></p>
     <div class="actions">
-      <button class="btn" type="button" data-demo>Adapt this toolkit</button>
-      <button class="btn ghost" type="button" data-demo><span class="sq" aria-hidden="true"></span>Download</button>
-      <button class="btn ghost" type="button" data-demo>Light a lantern</button>
+      <button class="btn" type="button" data-demo data-action="adapt">Adapt this toolkit</button>
+      <button class="btn ghost" type="button" data-demo data-action="download"><span class="sq" aria-hidden="true"></span>Download</button>
+      <button class="btn ghost" type="button" data-demo data-action="lantern">Light a lantern</button>
     </div>
   </div>
 </section>
@@ -48,7 +48,7 @@
       <div class="panel"><h2>Versions</h2><ol class="timeline" id="tk-versions"></ol></div>
       <div class="panel" id="discussion"><h2>Discussion</h2><ul class="thread" id="tk-thread"></ul>
         <label class="sr" for="reply">Add a reply</label><textarea id="reply" placeholder="Add a reply or suggest an improvement"></textarea>
-        <div class="actions" style="margin-top:12px"><button class="btn sm" type="button" data-demo>Post reply</button></div></div>
+        <div class="actions" style="margin-top:12px"><button class="btn sm" type="button" data-demo data-action="reply">Post reply</button></div></div>
     </div>
     <aside>
       <div class="panel"><h2>Details</h2><dl class="kv" id="tk-meta"></dl></div>
@@ -60,7 +60,8 @@
 <section class="block">
   <div class="wrap"><div class="head-row"><div><p class="eyebrow">Related</p><h2>Related toolkits.</h2></div></div><div class="grid g3" id="tk-related"></div></div>
 </section>
-<p id="demo-note" class="wrap note" tabindex="-1" role="status" hidden>Example prototype: this action is not connected yet.</p>
+<p id="demo-note" class="wrap note" tabindex="-1" role="status" hidden>This action is not connected yet.</p>
+<p id="live-note" class="wrap note" tabindex="-1" role="status" hidden></p>
 </main>
 <footer class="foot">
   <div class="wrap">
@@ -73,11 +74,13 @@
       <div><h4>Community</h4><ul><li><a href="community.html">Discussions</a></li><li><a href="contributor.html?id=lena-marsh">Example profile</a></li><li><a href="index.html#join">Join</a></li></ul></div>
       <div><h4>Guidelines</h4><ul><li><a href="about.html">How it works</a></li><li><a href="about.html#contribute">Contribution guidelines</a></li><li><a href="about.html#governance">Governance</a></li></ul></div>
     </div>
-    <div class="legal"><span>Night Desk · a Dark Night project · darknight.online</span><span>Prototype with example content. No client-confidential material.</span></div>
+    <div class="legal"><span>Night Desk · a Dark Night project · darknight.online</span><span>No client-confidential material.</span></div>
   </div>
 </footer>
+<script src="config.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="mascot.js"></script>
+<script type="module" src="js/boot.js"></script>
 </body>
 </html>
