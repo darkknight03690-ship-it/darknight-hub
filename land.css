@@ -55,7 +55,6 @@
 .snip-dots i:nth-child(1){background:#ff5f57}
 .snip-dots i:nth-child(2){background:#febc2e}
 .snip-dots i:nth-child(3){background:#28c840}
-.snip-ex{margin-left:auto;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);font-weight:700}
 .snip-body{padding:14px 16px;position:relative;z-index:1}
 .snip-hero{min-height:280px}
 .snip-type{margin:12px 0 0;font-size:13px;color:var(--green);min-height:1.4em}
