@@ -18,10 +18,6 @@ a{color:inherit}
 .skip:focus{left:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* example banner */
-.banner{background:var(--green-soft);border-bottom:1px solid var(--green-line);color:var(--text);font-size:13px;text-align:center;padding:8px 16px}
-.banner strong{color:var(--green)}
-
 /* nav */
 .nav{position:sticky;top:0;z-index:20;background:rgba(14,14,14,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
