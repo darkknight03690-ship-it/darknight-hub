@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+node_modules/
+supabase/.temp/
+supabase/.branches/
+.supabase/
+test-results/
+playwright-report/
+blob-report/
+tmp/
+*.log
+.vercel
