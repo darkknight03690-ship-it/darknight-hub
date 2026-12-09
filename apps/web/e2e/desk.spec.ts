@@ -25,7 +25,7 @@ test.describe("Night Desk", () => {
       await page.getByRole("button", { name: "Continue to the feed" }).click();
     }
     await expect(page.getByRole("heading", { name: "Home" })).toBeVisible();
-    await expect(page.getByText("EXAMPLE:")).toBeVisible();
+    await expect(page.getByText("EXAMPLE:").first()).toBeVisible();
     await shot(page, "home-feed");
 
     await page.goto("/library?region=KSA");

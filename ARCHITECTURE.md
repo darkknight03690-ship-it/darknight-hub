@@ -12,7 +12,7 @@ The public GitHub Pages site at the repository root stays static. The social net
 
 ## Data
 
-- **Social graph:** `profiles`, `follows`, `blocks`, `mutes`, `posts`, likes, bookmarks, hashtags, mentions, DMs, notifications, communities, topics.
+- **Social graph:** `profiles` (headline, location, skills, cover), `profile_experience` / `education` / `certifications`, `follows`, `blocks`, `mutes`, `posts` (media + quotes), likes, bookmarks, hashtags, mentions, DMs, notifications, communities, topics.
 - **News hub:** `news_sources` (public RSS URLs) and `news_items` (cached items). The ingest job stores source name, original URL and published time. It never writes or invents articles. Dedup is by URL and content hash. Tags come from title/summary keywords (KSA/GCC/consulting/industry).
 - **Solution tools:** `tool_projects` (jsonb payload per kind) and `tool_shares`. Private to the owner by default (`can_read_tool` / `can_edit_tool`). Ten kinds: SOP, ERM, governance, data/AI, internal audit, ICOFR, SOX, financial crime, AML, testing.
 - **Knowledge library:** `library_items` with cited or labelled-placeholder body blocks, plus `library_saves`. Search via `search_desk`.
@@ -33,4 +33,10 @@ Vercel cron (`apps/web/vercel.json`): hourly news ingest, agents every 15 minute
 
 ## Scalability
 
-Postgres is the system of record. Hot paths are indexed (`published_at`, trigram search, owner+kind on tools). Realtime is limited to `posts`, `messages` and `notifications`. Storage buckets: avatars, post-media, web-apps. Horizontal scale is “add a Vercel region + a bigger Supabase compute”, not a new write path.
+Postgres is the system of record. Hot paths are indexed (`published_at`, trigram search, owner+kind on tools, `messages(conversation_id, created_at desc)`, `conversation_members(profile_id)`). Realtime is limited to `posts`, `messages`, `notifications` and `conversation_members` (Seen). Typing uses Broadcast; online status uses Presence; both channels are removed on unmount. Storage buckets: avatars, covers, post-media, chat (private, conversation-scoped), web-apps. Horizontal scale is “add a Vercel region + a bigger Supabase compute”, not a new write path.
+
+## Chat security (not E2EE)
+
+Transport is TLS to Supabase. Rows are at rest in Postgres with RLS (`is_convo_member`). Chat files sit in a private bucket. This is **not** end-to-end encryption: the project owner and anyone with the service role can read messages.
+
+True E2EE would need: client-side key pairs, a device-key table, encrypt-then-MAC on `body` and attachments, and a sealed-sender or similar so Realtime payloads stay ciphertext. That is out of scope here.

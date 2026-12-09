@@ -15,8 +15,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Night Desk",
-  description: "A night-themed community for management consultants, by Dark Night.",
+  title: {
+    default: "Night Desk",
+    template: "%s · Night Desk",
+  },
+  description: "A late-night desk for management consultants: feed, messenger, proven packs and a cited library.",
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0e0e0e",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -36,7 +36,13 @@ export async function processAgentJob(supabase: SupabaseClient, jobId: string) {
     .eq("id", jobId);
   log.push("running");
 
-  const payload = (job.payload ?? {}) as { prompt?: string; thread?: string };
+  const payload = (job.payload ?? {}) as {
+    prompt?: string;
+    thread?: string;
+    kind?: string;
+    conversation_id?: string;
+  };
+  const isDm = payload.kind === "dm" && payload.conversation_id;
   const result = await completeAgent({
     persona: agent.persona,
     tools: (agent.tools ?? []) as AgentTool[],
@@ -44,6 +50,26 @@ export async function processAgentJob(supabase: SupabaseClient, jobId: string) {
     thread: payload.thread,
   });
   const text = sanitizeText(result.text, 500);
+
+  if (isDm) {
+    const { error: dmError } = await supabase.from("messages").insert({
+      conversation_id: payload.conversation_id,
+      sender_id: agent.profile_id,
+      body: text,
+    });
+    if (dmError) throw dmError;
+    await supabase
+      .from("agent_jobs")
+      .update({
+        status: "done",
+        finished_at: new Date().toISOString(),
+        output: { text, provider: result.provider, action: "reply", conversation_id: payload.conversation_id },
+        run_log: [...log, `replied in conversation ${payload.conversation_id}`, "done"].join("\n"),
+      })
+      .eq("id", jobId);
+    await supabase.from("agents").update({ runs_today: agent.runs_today + 1 }).eq("id", agent.id);
+    return { status: "done", text };
+  }
 
   if (agent.require_approval) {
     await supabase

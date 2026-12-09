@@ -76,6 +76,11 @@ update public.profiles set
   initials = 'LA'
 where id = 'aa111111-1111-4111-8111-1111111111aa';
 
+-- EXAMPLE accounts share one test password so e2e can sign in as any peer.
+update auth.users
+set encrypted_password = extensions.crypt('NightDesk-E2E-Pass-9', extensions.gen_salt('bf'))
+where email like '%@example.invalid';
+
 update public.profiles set
   firm = 'Example practice A',
   website_url = 'https://darknight.online',
@@ -159,7 +164,10 @@ insert into public.posts (id, author_id, body, is_example, created_at) values
    true, '2026-12-09 01:45:00+00'),
   ('d1000001-0001-4000-8000-000000000006', 'a6666666-6666-4666-8666-666666666666',
    'EXAMPLE: Mapping one control to several regulations without duplicating test steps. ICOFR matrix in the tools. #icofr #sox',
-   true, '2026-12-09 02:10:00+00')
+   true, '2026-12-09 02:10:00+00'),
+  ('d1000001-0001-4000-8000-000000000007', 'a7777777-7777-4777-8777-777777777777',
+   'EXAMPLE: Closing the Riyadh desk tonight with a Vision 2030-aligned audit universe draft. Numbers stay in the Internal Audit tool.',
+   true, '2026-12-09 02:40:00+00')
 on conflict (id) do nothing;
 
 insert into public.posts (id, author_id, body, reply_to_id, is_example, created_at) values
@@ -565,6 +573,77 @@ insert into public.messages (id, conversation_id, sender_id, body, created_at) v
    'a1111111-1111-4111-8111-111111111111',
    'EXAMPLE: Yes. Three decisions, one tracker, then stop.',
    '2026-12-09 02:16:00+00')
+on conflict (id) do nothing;
+
+update public.conversation_members
+set last_read_at = '2026-12-09 02:16:30+00'
+where conversation_id = 'd6000001-0001-4000-8000-000000000001'
+  and profile_id = 'a1111111-1111-4111-8111-111111111111';
+
+-- EXAMPLE professional About data (fictional people and firms only)
+update public.profiles set
+  headline = 'Member, example desk (KSA)',
+  location = 'Riyadh',
+  skills = array['SOP design','Control testing','UK English drafting'],
+  industries = array['Energy and utilities','Government'],
+  languages = array['English','Arabic'],
+  practices = array['Internal Audit','Governance'],
+  website_url = 'https://darknight.online',
+  linkedin_url = 'https://www.linkedin.com'
+where id = 'a7777777-7777-4777-8777-777777777777';
+
+update public.profiles set
+  headline = 'Strategy consultant (example) at Example practice A',
+  location = 'Riyadh',
+  skills = array['Market sizing','Option appraisal','Board packs'],
+  industries = array['Energy and utilities','Financial services'],
+  languages = array['English'],
+  website_url = 'https://darknight.online'
+where id = 'a1111111-1111-4111-8111-111111111111';
+
+insert into public.profile_experience (id, profile_id, company, title, started_on, ended_on, is_current, summary, sort_order) values
+  ('d8000001-0001-4000-8000-000000000001', 'a7777777-7777-4777-8777-777777777777',
+   'EXAMPLE: North Lantern Holdings', 'Internal audit associate (example)',
+   '2024-01-01', null, true,
+   'EXAMPLE role. No real client. Helps with risk-based plans and ICOFR workpapers.', 0),
+  ('d8000001-0001-4000-8000-000000000002', 'a1111111-1111-4111-8111-111111111111',
+   'EXAMPLE: Practice A', 'Strategy consultant (example)',
+   '2022-03-01', null, true,
+   'EXAMPLE role. Builds market-sizing models for fictional engagements.', 0)
+on conflict (id) do nothing;
+
+insert into public.profile_education (id, profile_id, school, credential, field, started_on, ended_on, sort_order) values
+  ('d8000001-0001-4000-8000-000000000011', 'a7777777-7777-4777-8777-777777777777',
+   'EXAMPLE: Riyadh School of Business', 'MSc (example)', 'Accounting and assurance',
+   '2021-09-01', '2023-06-30', 0),
+  ('d8000001-0001-4000-8000-000000000012', 'a1111111-1111-4111-8111-111111111111',
+   'EXAMPLE: Gulf College of Strategy', 'MBA (example)', 'Strategy',
+   '2018-09-01', '2020-06-30', 0)
+on conflict (id) do nothing;
+
+insert into public.profile_certifications (id, profile_id, name, issuer, issued_on, sort_order) values
+  ('d8000001-0001-4000-8000-000000000021', 'a7777777-7777-4777-8777-777777777777',
+   'CIA (example placeholder)', 'IIA — confirm on theiia.org', '2024-05-01', 0),
+  ('d8000001-0001-4000-8000-000000000022', 'a1111111-1111-4111-8111-111111111111',
+   'EXAMPLE: Board-pack writing', 'Example practice A academy', '2023-11-01', 0)
+on conflict (id) do nothing;
+
+-- EXAMPLE group chat
+insert into public.conversations (id, is_group, title, created_by) values
+  ('d6000001-0001-4000-8000-000000000002', true, 'EXAMPLE: KSA night shift', 'a7777777-7777-4777-8777-777777777777')
+on conflict (id) do nothing;
+
+insert into public.conversation_members (conversation_id, profile_id) values
+  ('d6000001-0001-4000-8000-000000000002', 'a7777777-7777-4777-8777-777777777777'),
+  ('d6000001-0001-4000-8000-000000000002', 'a1111111-1111-4111-8111-111111111111'),
+  ('d6000001-0001-4000-8000-000000000002', 'a2222222-2222-4222-8222-222222222222')
+on conflict do nothing;
+
+insert into public.messages (id, conversation_id, sender_id, body, created_at) values
+  ('d7000001-0001-4000-8000-000000000003', 'd6000001-0001-4000-8000-000000000002',
+   'a2222222-2222-4222-8222-222222222222',
+   'EXAMPLE: Stand-up at 22:00 Riyadh time.',
+   '2026-12-09 03:00:00+00')
 on conflict (id) do nothing;
 
 drop function public._seed_example_user(uuid, text, text);
