@@ -18,7 +18,7 @@ a{color:inherit}
 .skip:focus{left:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* example banner */
+/* example banner — used on optional live-desk pages that still carry the note */
 .banner{background:var(--green-soft);border-bottom:1px solid var(--green-line);color:var(--text);font-size:13px;text-align:center;padding:8px 16px}
 .banner strong{color:var(--green)}
 

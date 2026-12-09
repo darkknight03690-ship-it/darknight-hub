@@ -1,0 +1,34 @@
+/* Night Desk cloud-blob mascot — lives in the header brand tile. */
+.nd-mascot{
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+  line-height:0;
+  flex:none;
+  display:block;
+}
+.nd-mascot svg{
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+.nd-mascot-eye-blink{
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.nd-mascot--brand{
+  width:36px;
+  height:36px;
+}
+.nav .tile .nd-mascot--brand,
+.nav .tile .nd-mascot--brand svg{
+  width:36px;
+  height:36px;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .nd-mascot--brand{
+    transform:none;
+  }
+}
