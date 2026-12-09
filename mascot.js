@@ -1,41 +1,104 @@
-/* Night Desk bat mascot — header mark, pointer tracking, reactions. Vanilla JS. */
+/* Night Desk bat mascot — day-to-night mark, pointer tracking, reactions. Vanilla JS. */
 (function () {
   "use strict";
 
-  var FILL = "#53C87A";
+  var DAY_FILL = "#F5C542";
+  var NIGHT_FILL = "#53C87A";
+  var DAY_BELLY = "#E8B03A";
+  var NIGHT_BELLY = "#3EAA66";
   var EYE = "#171717";
-  var REACTIONS = ["happy", "heart", "sparkle"];
+  var REACTIONS = ["sparkle", "happy", "heart"];
   var REACT_MS = { happy: 720, heart: 820, sparkle: 680 };
   var IDLE_KINDS = ["look", "tilt", "yawn"];
   var ORIGIN_X = 24;
-  var ORIGIN_Y = 27;
+  var ORIGIN_Y = 28;
+  var theme = { target: 0, display: 0, forceUntil: 0, lastCss: "", reduced: false };
+
+  function hexToRgb(h) {
+    h = h.replace("#", "");
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rgbToHex(r, g, b) {
+    return (
+      "#" +
+      [r, g, b]
+        .map(function (n) {
+          var s = Math.round(n).toString(16);
+          return s.length < 2 ? "0" + s : s;
+        })
+        .join("")
+    );
+  }
+  function lerpHex(a, b, t) {
+    var A = hexToRgb(a);
+    var B = hexToRgb(b);
+    return rgbToHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+  }
+  function scrollNight() {
+    var el = document.documentElement;
+    var max = el.scrollHeight - window.innerHeight;
+    if (!(max > 1)) return 0;
+    return Math.max(0, Math.min(1, window.scrollY / (max * 0.6)));
+  }
+  function applyTheme(now) {
+    var reduced = NightDeskMascot.prefersReduced();
+    theme.reduced = reduced;
+    var target = now < theme.forceUntil ? 1 : scrollNight();
+    theme.target = target;
+    if (reduced) theme.display = target;
+    else theme.display += (target - theme.display) * 0.18;
+    if (Math.abs(theme.display - target) < 0.003) theme.display = target;
+    var p = theme.display;
+    var fill = lerpHex(DAY_FILL, NIGHT_FILL, p);
+    var belly = lerpHex(DAY_BELLY, NIGHT_BELLY, p);
+    var key = p.toFixed(4) + fill + belly;
+    if (key === theme.lastCss) return p;
+    theme.lastCss = key;
+    var root = document.documentElement;
+    root.style.setProperty("--nd-night", p.toFixed(4));
+    root.style.setProperty("--nd-bat-fill", fill);
+    root.style.setProperty("--nd-bat-belly", belly);
+    return p;
+  }
 
   class NightDeskMascot {
     static bodyMarkup() {
       return (
         '<g class="nd-mascot-wing-l">' +
-          '<path fill="' + FILL + '" d="M14 27 C8.5 24.5, 4.2 26, 4 29.4 C3.8 31.6, 6.4 33, 9.4 31.2 C7.6 34.4, 8.8 38, 13.4 35.2 C15.6 32.4, 16 29.2, 14 27 Z"/>' +
+          '<path class="nd-mascot-fur" fill="currentColor" d="M13.8 25.6 L5.2 20.4 L3.6 24.2 L7.6 26 L4.4 30.4 L9 30.2 L13.8 33.2 Z"/>' +
         "</g>" +
         '<g class="nd-mascot-wing-r">' +
-          '<path fill="' + FILL + '" d="M34 27 C39.5 24.5, 43.8 26, 44 29.4 C44.2 31.6, 41.6 33, 38.6 31.2 C40.4 34.4, 39.2 38, 34.6 35.2 C32.4 32.4, 32 29.2, 34 27 Z"/>' +
+          '<path class="nd-mascot-fur" fill="currentColor" d="M34.2 25.6 L42.8 20.4 L44.4 24.2 L40.4 26 L43.6 30.4 L39 30.2 L34.2 33.2 Z"/>' +
         "</g>" +
-        '<path fill="' + FILL + '" d="M15.2 16.6 Q14.4 6.2 21.6 13.2 Q18.4 17 15.2 16.6 Z"/>' +
-        '<path fill="' + FILL + '" d="M32.8 16.6 Q33.6 6.2 26.4 13.2 Q29.6 17 32.8 16.6 Z"/>' +
-        '<ellipse cx="24" cy="27.2" rx="13.6" ry="13.2" fill="' + FILL + '"/>' +
-        '<ellipse cx="13.8" cy="30.6" rx="2.3" ry="1.25" fill="#FF8AA8" opacity="0.7"/>' +
-        '<ellipse cx="34.2" cy="30.6" rx="2.3" ry="1.25" fill="#FF8AA8" opacity="0.7"/>' +
+        '<path class="nd-mascot-fur" fill="currentColor" d="M16.4 16.4 L14 5.2 L21.4 13.4 Q18.6 17.2 16.4 16.4 Z"/>' +
+        '<path class="nd-mascot-fur" fill="currentColor" d="M31.6 16.4 L34 5.2 L26.6 13.4 Q29.4 17.2 31.6 16.4 Z"/>' +
+        '<path class="nd-mascot-fur" fill="currentColor" d="M23.4 13.6 Q22.2 7.2 26.8 8 Q24.8 10.6 25.4 14.6 Z"/>' +
+        '<ellipse class="nd-mascot-fur" cx="24" cy="27.8" rx="12.6" ry="12.4" fill="currentColor"/>' +
+        '<ellipse class="nd-mascot-belly" cx="24" cy="32.6" rx="6.8" ry="5.2"/>' +
+        '<g class="nd-mascot-day">' +
+          '<g class="nd-mascot-day-eyes">' +
+            '<ellipse cx="18.5" cy="25.2" rx="3.8" ry="4.1" fill="' + EYE + '"/>' +
+            '<ellipse cx="29.5" cy="25.2" rx="3.8" ry="4.1" fill="' + EYE + '"/>' +
+          "</g>" +
+          '<path class="nd-mascot-grin" d="M20.2 32.4 Q24 35.4 27.8 32.4" fill="none" stroke="' + EYE + '" stroke-width="1.7" stroke-linecap="round"/>' +
+        "</g>" +
+        '<g class="nd-mascot-night">' +
+          '<path fill="' + EYE + '" d="M11.6 21.6 C11.6 18.4 14.4 16.8 17.4 17.2 L21.2 18.2 C22.8 19.2 25.2 19.2 26.8 18.2 L30.6 17.2 C33.6 16.8 36.4 18.4 36.4 21.6 C36.4 25.8 33.2 28.6 30 29 L26.2 29.6 C24.8 29 23.2 29 21.8 29.6 L18 29 C14.8 28.6 11.6 25.8 11.6 21.6 Z"/>' +
+          '<path fill="#0E0E0E" d="M14.6 20.4 Q18.8 19.2 21.8 22.6 Q18.6 21.6 14.6 20.4 Z"/>' +
+          '<path fill="#0E0E0E" d="M33.4 20.4 Q29.2 19.2 26.2 22.6 Q29.4 21.6 33.4 20.4 Z"/>' +
+          '<path class="nd-mascot-smile" d="M20.6 32.4 Q23.8 32.2 27.8 30.4" fill="none" stroke="' + EYE + '" stroke-width="1.65" stroke-linecap="round"/>' +
+          '<path class="nd-mascot-fang" fill="#F4F4F4" d="M26.6 31.2 L27.4 33.2 L25.7 32.1 Z"/>' +
+        "</g>" +
         '<g class="nd-mascot-eye-track">' +
-          '<g class="nd-mascot-eye-blink">' +
-            '<circle class="nd-mascot-eye" cx="18.4" cy="25.6" r="4.4" fill="' + EYE + '"/>' +
-            '<circle class="nd-mascot-eye" cx="29.6" cy="25.6" r="4.4" fill="' + EYE + '"/>' +
-            '<circle cx="20.2" cy="23.9" r="1.35" fill="#F4F4F4"/>' +
-            '<circle cx="31.4" cy="23.9" r="1.35" fill="#F4F4F4"/>' +
-          "</g>" +
-          '<path class="nd-mascot-smile" d="M21.6 31.2 Q24 33.4 26.4 31.2" fill="none" stroke="' + EYE + '" stroke-width="1.55" stroke-linecap="round"/>' +
-          '<g class="nd-mascot-eyes-happy" opacity="0">' +
-            '<path d="M14.6 26.4 Q18.4 22.4 22.2 26.4" fill="none" stroke="' + EYE + '" stroke-width="2.2" stroke-linecap="round"/>' +
-            '<path d="M25.8 26.4 Q29.6 22.4 33.4 26.4" fill="none" stroke="' + EYE + '" stroke-width="2.2" stroke-linecap="round"/>' +
-          "</g>" +
+          '<circle class="nd-mascot-eye" cx="18.4" cy="23.6" r="1.55" fill="#F4F4F4"/>' +
+          '<circle class="nd-mascot-eye" cx="29.6" cy="23.6" r="1.55" fill="#F4F4F4"/>' +
+        "</g>" +
+        '<g class="nd-mascot-eye-blink">' +
+          '<path fill="' + EYE + '" d="M12 17.2 C14.2 16.6 16.8 16.8 18.6 17.6 L21.4 18.6 C22.8 19.4 25.2 19.4 26.6 18.6 L29.4 17.6 C31.2 16.8 33.8 16.6 36 17.2 L36 24.4 Q24 22.8 12 24.4 Z"/>' +
+        "</g>" +
+        '<g class="nd-mascot-eyes-happy" opacity="0">' +
+          '<path d="M14.8 16.4 L20.4 15.4" fill="none" stroke="' + EYE + '" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<path d="M27.6 14.6 L34.2 13.2" fill="none" stroke="' + EYE + '" stroke-width="1.7" stroke-linecap="round"/>' +
         "</g>" +
         '<g class="nd-mascot-heart" opacity="0">' +
           '<path d="M36.6 6.2 C36.6 4.6 38 3.6 39.2 4.8 C40.4 3.6 41.8 4.6 41.8 6.2 C41.8 9.2 39.2 11.6 39.2 11.6 C39.2 11.6 36.6 9.2 36.6 6.2Z" fill="#FF6B8A"/>' +
@@ -45,13 +108,13 @@
           '<path d="M40.8 16.2 L41.4 18.1 L43.3 18.7 L41.4 19.3 L40.8 21.2 L40.2 19.3 L38.3 18.7 L40.2 18.1Z" fill="#FFF6A3"/>' +
         "</g>" +
         '<g class="nd-mascot-sleepy" opacity="0">' +
-          '<path d="M14.6 26 Q18.4 29.2 22.2 26" fill="none" stroke="' + EYE + '" stroke-width="2.2" stroke-linecap="round"/>' +
-          '<path d="M25.8 26 Q29.6 29.2 33.4 26" fill="none" stroke="' + EYE + '" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<path fill="' + EYE + '" d="M12 17.2 C14.2 16.6 16.8 16.8 18.6 17.6 L21.4 18.6 C22.8 19.4 25.2 19.4 26.6 18.6 L29.4 17.6 C31.2 16.8 33.8 16.6 36 17.2 L36 28.6 Q24 27 12 28.6 Z"/>' +
         "</g>"
       );
     }
 
     static mount() {
+      applyTheme(typeof performance !== "undefined" ? performance.now() : 0);
       var hosts = document.querySelectorAll("[data-nd-mascot='brand']");
       for (var i = 0; i < hosts.length; i++) this.fill(hosts[i]);
     }
@@ -148,6 +211,7 @@
       state.reactUntil = now + REACT_MS[kind];
       state.idleKind = "";
       state.idleUntil = 0;
+      theme.forceUntil = now + Math.max(REACT_MS[kind], 720);
       this.queueIdle(state, now + 1800);
     }
 
@@ -161,7 +225,7 @@
     }
 
     static applyBlink(state, now) {
-      if (state.reactKind === "happy" && now < state.reactUntil) {
+      if (now < theme.forceUntil || (state.reactKind === "happy" && now < state.reactUntil)) {
         state.blinkS = 1;
         return;
       }
@@ -286,6 +350,7 @@
     static paint(state, now) {
       this.applyIdle(state, now);
       this.applyBlink(state, now);
+      var night = applyTheme(now);
 
       var bob = 0;
       var leanX = 0;
@@ -308,8 +373,10 @@
         leanX = state.curX * 2.2;
         leanY = state.curY * 1.8;
         rot = state.curX * 10 + Math.sin(t * 16) * 3.4 * hover + state.idleTilt;
-        eyeX = (state.curX + state.idleLookX) * 4.6;
-        eyeY = (state.curY + state.idleLookY) * 4.0;
+        var travelX = 3.2 - night * 1.0;
+        var travelY = 2.6 - night * 1.0;
+        eyeX = (state.curX + state.idleLookX) * travelX;
+        eyeY = (state.curY + state.idleLookY) * travelY;
       } else {
         state.curX = 0;
         state.curY = 0;
@@ -345,15 +412,23 @@
         "transform",
         "translate(" + eyeX.toFixed(3) + " " + eyeY.toFixed(3) + ")"
       );
-      state.eyeBlink.style.transform = "scaleY(" + state.blinkS.toFixed(3) + ")";
-      state.eyeBlink.setAttribute("opacity", pose.happy > 0.4 ? "0" : "1");
-      state.eyesHappy.setAttribute("opacity", Math.max(0, Math.min(1, pose.happy)).toFixed(3));
+      var lid = 1 - state.blinkS;
+      if (pose.happy > 0.4) lid = Math.max(lid, 0.34);
+      state.eyeBlink.style.transform = "scaleY(" + lid.toFixed(3) + ")";
+      state.eyeBlink.setAttribute("opacity", night.toFixed(3));
+      if (state.dayEyes) {
+        var dayBlink = night > 0.55 ? 1 : state.blinkS;
+        state.dayEyes.style.transform = "scaleY(" + dayBlink.toFixed(3) + ")";
+      }
+      var brow = Math.max(pose.happy, now < theme.forceUntil ? pose.sparkle : 0);
+      state.eyesHappy.setAttribute("opacity", Math.max(0, Math.min(1, brow)).toFixed(3));
       state.heart.setAttribute("opacity", Math.max(0, Math.min(1, pose.heart)).toFixed(3));
       state.heart.setAttribute("transform", "translate(0 " + pose.heartY.toFixed(3) + ")");
       state.sparkle.setAttribute("opacity", Math.max(0, Math.min(1, pose.sparkle)).toFixed(3));
-      if (state.smile) {
-        state.smile.setAttribute("opacity", (state.sleepy || 0) > 0.45 ? "0" : "1");
-      }
+      var faceOn = (state.sleepy || 0) > 0.45 ? "0" : "1";
+      if (state.smile) state.smile.setAttribute("opacity", faceOn);
+      if (state.fang) state.fang.setAttribute("opacity", faceOn);
+      if (state.grin) state.grin.setAttribute("opacity", faceOn);
       var flap = 0;
       if (!state.reduced && state.reactKind && now < state.reactUntil) {
         var flapDur = REACT_MS[state.reactKind] || 700;
@@ -361,17 +436,19 @@
         flap = Math.sin(flapT * Math.PI * 4) * 16;
       }
       if (state.wingL) {
-        state.wingL.setAttribute("transform", "rotate(" + (-flap).toFixed(2) + " 14 28)");
+        state.wingL.setAttribute("transform", "rotate(" + (-flap).toFixed(2) + " 13.8 28)");
       }
       if (state.wingR) {
-        state.wingR.setAttribute("transform", "rotate(" + flap.toFixed(2) + " 34 28)");
+        state.wingR.setAttribute("transform", "rotate(" + flap.toFixed(2) + " 34.2 28)");
       }
       if (state.sleepyEl) {
         var sleep = state.sleepy || 0;
         state.sleepyEl.setAttribute("opacity", sleep.toFixed(3));
         if (sleep > 0.45) {
-          state.eyeBlink.setAttribute("opacity", "0");
+          state.eyeTrack.setAttribute("opacity", "0");
           state.eyesHappy.setAttribute("opacity", "0");
+        } else {
+          state.eyeTrack.setAttribute("opacity", "1");
         }
       }
     }
@@ -393,6 +470,9 @@
         eyeTrack: host.querySelector(".nd-mascot-eye-track"),
         eyeBlink: host.querySelector(".nd-mascot-eye-blink"),
         smile: host.querySelector(".nd-mascot-smile"),
+        grin: host.querySelector(".nd-mascot-grin"),
+        fang: host.querySelector(".nd-mascot-fang"),
+        dayEyes: host.querySelector(".nd-mascot-day-eyes"),
         wingL: host.querySelector(".nd-mascot-wing-l"),
         wingR: host.querySelector(".nd-mascot-wing-r"),
         eyesHappy: host.querySelector(".nd-mascot-eyes-happy"),
