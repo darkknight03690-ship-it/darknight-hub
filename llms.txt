@@ -1,0 +1,15 @@
+# Night Desk by Dark Night
+> Night Desk is a free, open community library of consulting toolkits, insights and agents from Dark Night (darknight.online). Content on the site is sample content until stated otherwise. The public site is static HTML served from GitHub Pages. The site code is published under the MIT licence.
+
+## Pages
+- [Home](https://darknight.online/): Night Desk
+- [About](https://darknight.online/about.html): how Night Desk works
+- [Toolkits](https://darknight.online/toolkits.html): the toolkit library
+- [Insights](https://darknight.online/insights.html): articles
+- [Midnight Library](https://darknight.online/library.html): playbooks, papers and reports
+- [Community](https://darknight.online/community.html): discussions
+- [Documentation](https://darknight.online/docs.html)
+- [Developers](https://darknight.online/developers.html): the open-source repository and licence (MIT)
+- [Changelog](https://darknight.online/changelog.html)
+- [Status](https://darknight.online/status.html)
+- [Contact](https://darknight.online/contact.html): GitHub issues until a public email is published
