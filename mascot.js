@@ -1,125 +1,54 @@
-/* Night Desk bat mascot — day-to-night mark, pointer tracking, reactions. Vanilla JS. */
+/* Night Desk cloud-blob mascot — header mark, pointer tracking, reactions. Vanilla JS. */
 (function () {
   "use strict";
 
-  var DAY_FILL = "#F5C542";
-  var NIGHT_FILL = "#53C87A";
+  var FILL = "#53C87A";
   var EYE = "#171717";
-  var REACTIONS = ["sparkle", "happy", "heart"];
+  var REACTIONS = ["happy", "heart", "sparkle"];
   var REACT_MS = { happy: 720, heart: 820, sparkle: 680 };
   var IDLE_KINDS = ["look", "tilt", "yawn"];
-  var ORIGIN_X = 24;
-  var ORIGIN_Y = 28;
-  var theme = { target: 0, display: 0, forceUntil: 0, lastCss: "", reduced: false };
-
-  function hexToRgb(h) {
-    h = h.replace("#", "");
-    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-  }
-  function rgbToHex(r, g, b) {
-    return (
-      "#" +
-      [r, g, b]
-        .map(function (n) {
-          var s = Math.round(n).toString(16);
-          return s.length < 2 ? "0" + s : s;
-        })
-        .join("")
-    );
-  }
-  function lerpHex(a, b, t) {
-    var A = hexToRgb(a);
-    var B = hexToRgb(b);
-    return rgbToHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
-  }
-  function scrollNight() {
-    var el = document.documentElement;
-    var max = el.scrollHeight - window.innerHeight;
-    if (!(max > 1)) return 0;
-    return Math.max(0, Math.min(1, window.scrollY / (max * 0.6)));
-  }
-  function applyTheme(now) {
-    var reduced = NightDeskMascot.prefersReduced();
-    theme.reduced = reduced;
-    var target = now < theme.forceUntil ? 1 : scrollNight();
-    theme.target = target;
-    if (reduced) theme.display = target;
-    else theme.display += (target - theme.display) * 0.18;
-    if (Math.abs(theme.display - target) < 0.003) theme.display = target;
-    var p = theme.display;
-    var fill = lerpHex(DAY_FILL, NIGHT_FILL, p);
-    var key = p.toFixed(4) + fill;
-    if (key === theme.lastCss) return p;
-    theme.lastCss = key;
-    var root = document.documentElement;
-    root.style.setProperty("--nd-night", p.toFixed(4));
-    root.style.setProperty("--nd-bat-fill", fill);
-    return p;
-  }
 
   class NightDeskMascot {
     static bodyMarkup() {
       return (
-        '<g class="nd-mascot-wing-l">' +
-          '<path class="nd-mascot-fur" fill="currentColor" d="M12.2 25.4 C8 23 4.2 23.6 3.4 26.6 C2.8 28.5 4.8 31 7.6 30.6 C5.6 32.6 6.8 35.6 10.4 34.4 C11.8 33.8 13.6 31.2 13.4 28.4 Q13.6 26.2 12.2 25.4 Z"/>' +
-        "</g>" +
-        '<g class="nd-mascot-wing-r">' +
-          '<path class="nd-mascot-fur" fill="currentColor" d="M35.8 25.4 C40 23 43.8 23.6 44.6 26.6 C45.2 28.5 43.2 31 40.4 30.6 C42.4 32.6 41.2 35.6 37.6 34.4 C36.2 33.8 34.4 31.2 34.6 28.4 Q34.4 26.2 35.8 25.4 Z"/>' +
-        "</g>" +
-        '<path class="nd-mascot-fur" fill="currentColor" d="M12.4 16 C11.2 6.8 17.4 2.8 21.8 11.2 C18.6 14.2 15.2 17.2 12.4 16 Z"/>' +
-        '<path class="nd-mascot-fur" fill="currentColor" d="M35.6 16 C36.8 6.8 30.6 2.8 26.2 11.2 C29.4 14.2 32.8 17.2 35.6 16 Z"/>' +
-        '<path class="nd-mascot-inner" fill="#fff" opacity="0.32" d="M14.6 14.6 C14.2 8.6 18 6.2 20.4 11.4 C18.4 13.4 16.4 15.4 14.6 14.6 Z"/>' +
-        '<path class="nd-mascot-inner" fill="#fff" opacity="0.32" d="M33.4 14.6 C33.8 8.6 30 6.2 27.6 11.4 C29.6 13.4 31.6 15.4 33.4 14.6 Z"/>' +
-        '<path class="nd-mascot-fur" fill="currentColor" d="M22.4 11.8 C21 6.6 26.8 4.8 27.6 8.8 C28.2 11.2 25.4 12.4 24.2 12.8 C25 10.4 23.4 9 22.4 11.8 Z"/>' +
-        '<path class="nd-mascot-fur" fill="currentColor" d="M24 11.2 C33.6 11.2 40.2 16.8 41.4 25.6 C42.8 36.8 35.8 45.2 24 45.2 C12.2 45.2 5.2 36.8 6.6 25.6 C7.8 16.8 14.4 11.2 24 11.2 Z"/>' +
-        '<ellipse class="nd-mascot-fur" cx="18.2" cy="43.8" rx="3.4" ry="1.7" fill="currentColor"/>' +
-        '<ellipse class="nd-mascot-fur" cx="29.8" cy="43.8" rx="3.4" ry="1.7" fill="currentColor"/>' +
-        '<ellipse class="nd-mascot-sheen" cx="14.8" cy="17.8" rx="3.15" ry="2.05" fill="#fff" opacity="0.12"/>' +
-        '<ellipse class="nd-mascot-sheen" cx="14.5" cy="17.55" rx="2.15" ry="1.35" fill="#fff" opacity="0.25"/>' +
-        '<g class="nd-mascot-night">' +
-          '<path fill="' + EYE + '" d="M8.2 30.4 C8.4 27.55 11.2 26.6 14.4 26.6 H33.6 C36.8 26.6 39.6 27.55 39.8 30.4 C39.6 33.25 36.8 34.2 33.6 34.2 H14.4 C11.2 34.2 8.4 33.25 8.2 30.4 Z"/>' +
-        "</g>" +
-        '<g class="nd-mascot-day-eyes">' +
-          '<ellipse cx="15.8" cy="30.4" rx="5.55" ry="5.95" fill="' + EYE + '"/>' +
-          '<ellipse cx="32.2" cy="30.4" rx="5.55" ry="5.95" fill="' + EYE + '"/>' +
-        "</g>" +
+        '<circle cx="24" cy="25.8" r="14.4" fill="' + FILL + '"/>' +
+        '<circle cx="13.6" cy="27.6" r="12.4" fill="' + FILL + '"/>' +
+        '<circle cx="34.2" cy="24.6" r="12.2" fill="' + FILL + '"/>' +
+        '<circle cx="17.6" cy="17.8" r="10.4" fill="' + FILL + '"/>' +
+        '<circle cx="29.4" cy="16.8" r="10.8" fill="' + FILL + '"/>' +
+        '<circle cx="24.4" cy="33.4" r="11" fill="' + FILL + '"/>' +
+        '<circle cx="12.2" cy="21.6" r="8.6" fill="' + FILL + '"/>' +
+        '<circle cx="36.2" cy="19.6" r="8.4" fill="' + FILL + '"/>' +
+        '<circle cx="32.2" cy="31.6" r="9" fill="' + FILL + '"/>' +
         '<g class="nd-mascot-eye-track">' +
-          '<circle class="nd-mascot-eye" cx="17.6" cy="27.7" r="2.2" fill="#F4F4F4"/>' +
-          '<circle class="nd-mascot-eye" cx="14" cy="31.2" r="0.85" fill="#F4F4F4"/>' +
-          '<circle class="nd-mascot-eye" cx="34" cy="27.7" r="2.2" fill="#F4F4F4"/>' +
-          '<circle class="nd-mascot-eye" cx="30.4" cy="31.2" r="0.85" fill="#F4F4F4"/>' +
+          '<g transform="rotate(-15 29.2 18.2)">' +
+            '<path fill="' + EYE + '" d="M18.6 18.2 C18.8 11.5 22.4 9.5 25.5 9.5 L27.3 9.5 L29.2 6.6 L31.1 9.5 L33.1 9.5 C36.2 9.5 39.6 11.5 39.8 18.2 C39.6 25.0 36.2 26.6 33.1 26.6 L25.5 26.6 C22.4 26.6 18.8 25.0 18.6 18.2 Z"/>' +
+            '<g class="nd-mascot-eye-blink">' +
+              '<rect class="nd-mascot-eye" x="22.6" y="12.4" width="5" height="11.6" rx="2.5" fill="#F4F4F4"/>' +
+              '<rect class="nd-mascot-eye" x="31.4" y="12.4" width="5" height="11.6" rx="2.5" fill="#F4F4F4"/>' +
+            "</g>" +
+            '<g class="nd-mascot-eyes-happy" opacity="0">' +
+              '<path d="M22.6 20.6 Q25.1 14.2 27.6 20.6" fill="none" stroke="#F4F4F4" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<path d="M31.4 20.6 Q33.9 14.2 36.4 20.6" fill="none" stroke="#F4F4F4" stroke-width="2.4" stroke-linecap="round"/>' +
+            "</g>" +
+          "</g>" +
         "</g>" +
-        '<g class="nd-mascot-night">' +
-          '<path class="nd-mascot-fur nd-mascot-wink" fill="currentColor" d="M26.7 24.3 Q32.2 22.7 37.7 24.3 Q32.2 29.4 26.7 24.3 Z"/>' +
-          '<path class="nd-mascot-smile" d="M21 37.6 Q24.4 37.3 27.6 36.2" fill="none" stroke="' + EYE + '" stroke-width="1.35" stroke-linecap="round"/>' +
-        "</g>" +
-        '<g class="nd-mascot-day">' +
-          '<path class="nd-mascot-grin" fill="' + EYE + '" d="M21.3 36.7 C21.3 36.7 22.15 39.85 24 39.85 C25.85 39.85 26.7 36.7 26.7 36.7 C25.55 37.55 22.45 37.55 21.3 36.7 Z"/>' +
-          '<ellipse cx="24.05" cy="38.55" rx="1.25" ry="0.72" fill="#FF8FA3"/>' +
-        "</g>" +
-        '<path class="nd-mascot-fang" fill="#F4F4F4" d="M25.55 37.55 L26.25 39.85 L24.95 38.35 Z"/>' +
-        '<ellipse class="nd-mascot-blush" cx="11.6" cy="35.8" rx="3.5" ry="2.05" fill="#FF8FA3" opacity="0.4"/>' +
-        '<ellipse class="nd-mascot-blush" cx="36.4" cy="35.8" rx="3.5" ry="2.05" fill="#FF8FA3" opacity="0.4"/>' +
-        '<g class="nd-mascot-eyes-happy" opacity="0">' +
-          '<path d="M12.8 28.4 Q15.8 26.6 18.8 28.4" fill="none" stroke="' + EYE + '" stroke-width="1.5" stroke-linecap="round"/>' +
-          '<path d="M29.2 28.4 Q32.2 26.6 35.2 28.4" fill="none" stroke="' + EYE + '" stroke-width="1.5" stroke-linecap="round"/>' +
-        "</g>" +
+        '<path class="nd-mascot-smile" d="M17.6 31.8 Q24.2 37.2 32.2 29.6" fill="none" stroke="' + EYE + '" stroke-width="2.2" stroke-linecap="round"/>' +
         '<g class="nd-mascot-heart" opacity="0">' +
-          '<path d="M36.6 6.2 C36.6 4.6 38 3.6 39.2 4.8 C40.4 3.6 41.8 4.6 41.8 6.2 C41.8 9.2 39.2 11.6 39.2 11.6 C39.2 11.6 36.6 9.2 36.6 6.2Z" fill="#FF6B8A"/>' +
+          '<path d="M38.2 7.2 C38.2 5.6 39.6 4.6 40.8 5.8 C42 4.6 43.4 5.6 43.4 7.2 C43.4 10.2 40.8 12.6 40.8 12.6 C40.8 12.6 38.2 10.2 38.2 7.2Z" fill="#FF6B8A"/>' +
         "</g>" +
         '<g class="nd-mascot-sparkle" opacity="0">' +
-          '<path d="M6.2 10.4 L7.15 13.45 L10.2 14.4 L7.15 15.35 L6.2 18.4 L5.25 15.35 L2.2 14.4 L5.25 13.45Z" fill="#FFF6A3"/>' +
-          '<path d="M40.8 16.2 L41.4 18.1 L43.3 18.7 L41.4 19.3 L40.8 21.2 L40.2 19.3 L38.3 18.7 L40.2 18.1Z" fill="#FFF6A3"/>' +
+          '<path d="M7.2 8 L8.15 11.05 L11.2 12 L8.15 12.95 L7.2 16 L6.25 12.95 L3.2 12 L6.25 11.05Z" fill="#FFF6A3"/>' +
+          '<path d="M40.6 22 L41.2 23.9 L43.1 24.5 L41.2 25.1 L40.6 27 L40 25.1 L38.1 24.5 L40 23.9Z" fill="#FFF6A3"/>' +
         "</g>" +
         '<g class="nd-mascot-sleepy" opacity="0">' +
-          '<path d="M12.6 30.4 Q15.8 33.8 19 30.4" fill="none" stroke="' + EYE + '" stroke-width="2" stroke-linecap="round"/>' +
-          '<path d="M29.4 30.4 Q32.2 33.8 35.4 30.4" fill="none" stroke="' + EYE + '" stroke-width="2" stroke-linecap="round"/>' +
+          '<path d="M22.6 18.4 Q25.1 21.2 27.6 18.4" fill="none" stroke="#F4F4F4" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M31.4 18.4 Q33.9 21.2 36.4 18.4" fill="none" stroke="#F4F4F4" stroke-width="2.4" stroke-linecap="round"/>' +
         "</g>"
       );
     }
 
     static mount() {
-      applyTheme(typeof performance !== "undefined" ? performance.now() : 0);
       var hosts = document.querySelectorAll("[data-nd-mascot='brand']");
       for (var i = 0; i < hosts.length; i++) this.fill(hosts[i]);
     }
@@ -208,16 +137,14 @@
       });
     }
 
-    static startReaction(state, now, kind) {
-      kind = kind || "sparkle";
-      if (!REACT_MS[kind]) kind = "sparkle";
+    static startReaction(state, now) {
+      var kind = REACTIONS[state.reactI % REACTIONS.length];
       state.reactI += 1;
       state.reactKind = kind;
       state.reactAt = now;
       state.reactUntil = now + REACT_MS[kind];
       state.idleKind = "";
       state.idleUntil = 0;
-      theme.forceUntil = now + (kind === "sparkle" ? 1100 : Math.max(REACT_MS[kind], 720));
       this.queueIdle(state, now + 1800);
     }
 
@@ -231,7 +158,7 @@
     }
 
     static applyBlink(state, now) {
-      if (now < theme.forceUntil || (state.reactKind === "happy" && now < state.reactUntil)) {
+      if (state.reactKind === "happy" && now < state.reactUntil) {
         state.blinkS = 1;
         return;
       }
@@ -346,10 +273,9 @@
         pose.sy = 1 - squash * 0.14;
       } else {
         pose.sparkle = bounce;
-        pose.rot = Math.sin(t * Math.PI * 4) * 8;
-        pose.sx = 1 + squash * 0.22;
-        pose.sy = 1 - squash * 0.2;
-        pose.bob = -bounce * 3.2;
+        pose.rot = Math.sin(t * Math.PI * 5) * 11;
+        pose.sx = 1 + Math.sin(t * Math.PI * 4) * 0.1;
+        pose.sy = 1 - Math.sin(t * Math.PI * 4) * 0.1;
       }
       return pose;
     }
@@ -357,18 +283,15 @@
     static paint(state, now) {
       this.applyIdle(state, now);
       this.applyBlink(state, now);
-      var night = applyTheme(now);
 
       var bob = 0;
       var leanX = 0;
       var leanY = 0;
       var rot = 0;
-      var breathSx = 1;
-      var breathSy = 1;
+      var breath = 1;
       var eyeX = 0;
       var eyeY = 0;
       var hover = state.hover;
-      var idleWiggle = 0;
 
       if (!state.reduced) {
         var ease = 0.14;
@@ -378,18 +301,12 @@
         hover = state.hover;
         var t = (now - state.born) / 1000;
         bob = Math.sin(t * 1.35) * 0.7 - hover * 1.3;
-        var breathAmt = 0.5 + 0.5 * Math.sin(t * ((Math.PI * 2) / 3));
-        breathSy = 1 + breathAmt * 0.03;
-        breathSx = 1 - breathAmt * 0.012;
+        breath = 1 + Math.sin(t * 1.55) * 0.028;
         leanX = state.curX * 2.2;
         leanY = state.curY * 1.8;
         rot = state.curX * 10 + Math.sin(t * 16) * 3.4 * hover + state.idleTilt;
-        var travelX = 3.2 - night * 1.0;
-        var travelY = 2.6 - night * 1.0;
-        eyeX = (state.curX + state.idleLookX) * travelX;
-        eyeY = (state.curY + state.idleLookY) * travelY;
-        var wt = t % 5.2;
-        if (wt < 0.7) idleWiggle = Math.sin((wt / 0.7) * Math.PI) * Math.sin(wt * 18) * 9;
+        eyeX = (state.curX + state.idleLookX) * 4.6;
+        eyeY = (state.curY + state.idleLookY) * 4.0;
       } else {
         state.curX = 0;
         state.curY = 0;
@@ -398,72 +315,41 @@
       }
 
       var pose = this.reactionPose(state, now);
-      var sx = pose.sx * breathSx * (1 + hover * 0.1);
-      var sy = pose.sy * breathSy * (1 + hover * 0.1);
+      var sx = pose.sx * (1 + hover * 0.1);
+      var sy = pose.sy * breath * (1 + hover * 0.1);
       bob += pose.bob;
       rot += pose.rot;
 
       state.body.setAttribute(
         "transform",
         "translate(" +
-          (ORIGIN_X + leanX).toFixed(3) +
+          (24 + leanX).toFixed(3) +
           " " +
-          (ORIGIN_Y + leanY + bob).toFixed(3) +
+          (25.8 + leanY + bob).toFixed(3) +
           ") rotate(" +
           rot.toFixed(3) +
           ") scale(" +
           sx.toFixed(4) +
           " " +
           sy.toFixed(4) +
-          ") translate(-" +
-          ORIGIN_X +
-          " -" +
-          ORIGIN_Y +
-          ")"
+          ") translate(-24 -25.8)"
       );
       state.eyeTrack.setAttribute(
         "transform",
         "translate(" + eyeX.toFixed(3) + " " + eyeY.toFixed(3) + ")"
       );
-      if (state.dayEyes) {
-        var eyeS = state.blinkS;
-        if (pose.happy > 0.4) eyeS = Math.min(eyeS, 0.72);
-        state.dayEyes.style.transform = "scaleY(" + eyeS.toFixed(3) + ")";
-      }
-      if (state.eyeBlink) {
-        state.eyeBlink.setAttribute("opacity", "0");
-      }
-      var brow = Math.max(pose.happy, now < theme.forceUntil ? pose.sparkle : 0);
-      state.eyesHappy.setAttribute("opacity", Math.max(0, Math.min(1, brow)).toFixed(3));
+      state.eyeBlink.style.transform = "scaleY(" + state.blinkS.toFixed(3) + ")";
+      state.eyeBlink.setAttribute("opacity", pose.happy > 0.4 ? "0" : "1");
+      state.eyesHappy.setAttribute("opacity", Math.max(0, Math.min(1, pose.happy)).toFixed(3));
       state.heart.setAttribute("opacity", Math.max(0, Math.min(1, pose.heart)).toFixed(3));
       state.heart.setAttribute("transform", "translate(0 " + pose.heartY.toFixed(3) + ")");
       state.sparkle.setAttribute("opacity", Math.max(0, Math.min(1, pose.sparkle)).toFixed(3));
-      var faceOn = (state.sleepy || 0) > 0.45 ? "0" : "1";
-      if (state.smile) state.smile.setAttribute("opacity", faceOn);
-      if (state.fang) state.fang.setAttribute("opacity", faceOn);
-      if (state.grin) state.grin.setAttribute("opacity", faceOn);
-      var flap = idleWiggle;
-      if (!state.reduced && state.reactKind && now < state.reactUntil) {
-        var flapDur = REACT_MS[state.reactKind] || 700;
-        var flapT = Math.max(0, Math.min(1, (now - state.reactAt) / flapDur));
-        flap += Math.sin(flapT * Math.PI * 4) * 16;
-      }
-      if (state.wingL) {
-        state.wingL.setAttribute("transform", "rotate(" + (-flap).toFixed(2) + " 8.4 29)");
-      }
-      if (state.wingR) {
-        state.wingR.setAttribute("transform", "rotate(" + flap.toFixed(2) + " 39.6 29)");
-      }
       if (state.sleepyEl) {
         var sleep = state.sleepy || 0;
         state.sleepyEl.setAttribute("opacity", sleep.toFixed(3));
         if (sleep > 0.45) {
-          state.eyeTrack.setAttribute("opacity", "0");
+          state.eyeBlink.setAttribute("opacity", "0");
           state.eyesHappy.setAttribute("opacity", "0");
-          if (state.dayEyes) state.dayEyes.setAttribute("opacity", "0");
-        } else {
-          state.eyeTrack.setAttribute("opacity", "1");
-          if (state.dayEyes) state.dayEyes.setAttribute("opacity", "1");
         }
       }
     }
@@ -484,12 +370,6 @@
         body: host.querySelector(".nd-mascot-body"),
         eyeTrack: host.querySelector(".nd-mascot-eye-track"),
         eyeBlink: host.querySelector(".nd-mascot-eye-blink"),
-        smile: host.querySelector(".nd-mascot-smile"),
-        grin: host.querySelector(".nd-mascot-grin"),
-        fang: host.querySelector(".nd-mascot-fang"),
-        dayEyes: host.querySelector(".nd-mascot-day-eyes"),
-        wingL: host.querySelector(".nd-mascot-wing-l"),
-        wingR: host.querySelector(".nd-mascot-wing-r"),
         eyesHappy: host.querySelector(".nd-mascot-eyes-happy"),
         heart: host.querySelector(".nd-mascot-heart"),
         sparkle: host.querySelector(".nd-mascot-sparkle"),
@@ -631,7 +511,7 @@
       wrap.classList.toggle("is-dawn", next === "dawn" || next === "nudge");
       wrap.classList.toggle("is-worry", next === "worry");
       if (next !== lastMood) {
-        if (next === "heart" && state) self.startReaction(state, performance.now(), "heart");
+        if (next === "heart" && state) self.startReaction(state, performance.now());
         if (next === "dawn" && state) {
           state.reactKind = "happy";
           state.reactAt = performance.now();

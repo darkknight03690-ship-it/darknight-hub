@@ -1,8 +1,4 @@
-/* Night Desk bat mascot — day (yellow) to night (green, masked). */
-html{
-  --nd-night:0;
-  --nd-bat-fill:#F5C542;
-}
+/* Night Desk cloud-blob mascot — header mark, no tile chrome. */
 .nd-mascot{
   pointer-events:none;
   user-select:none;
@@ -10,7 +6,6 @@ html{
   line-height:0;
   flex:none;
   display:block;
-  color:var(--nd-bat-fill,#F5C542);
 }
 .nd-mascot svg{
   display:block;
@@ -18,26 +13,10 @@ html{
   height:100%;
   overflow:visible;
 }
-.brand .tile svg{
-  color:var(--nd-bat-fill,#F5C542);
-}
-.nd-mascot-fur{fill:currentColor}
-.nd-mascot-inner{fill:#fff;opacity:.32}
-.nd-mascot-sheen{fill:#fff;pointer-events:none}
-.nd-mascot-blush{pointer-events:none}
-.nd-mascot-day{opacity:calc(1 - var(--nd-night,0))}
-.nd-mascot-night{opacity:var(--nd-night,0)}
-.nd-mascot-day-eyes{
-  transform-box:fill-box;
-  transform-origin:center;
-}
+.nd-mascot-eye-blink,
 .nd-mascot-eyes-happy{
   transform-box:fill-box;
   transform-origin:center;
-}
-.nd-mascot-wing-l,
-.nd-mascot-wing-r{
-  transform-box:fill-box;
 }
 .nd-mascot--brand{
   width:36px;
