@@ -70,8 +70,8 @@
       var box = state.host.getBoundingClientRect();
       var cx = box.left + box.width / 2;
       var cy = box.top + box.height / 2;
-      var nx = (x - cx) / Math.max(160, box.width * 8);
-      var ny = (y - cy) / Math.max(160, box.height * 8);
+      var nx = (x - cx) / Math.max(280, window.innerWidth * 0.5);
+      var ny = (y - cy) / Math.max(200, window.innerHeight * 0.5);
       var mag = Math.sqrt(nx * nx + ny * ny);
       if (mag > 1) {
         nx /= mag;
@@ -171,11 +171,11 @@
         var t = (now - state.born) / 1000;
         bob = Math.sin(t * 1.35) * 0.7;
         breath = 1 + Math.sin(t * 1.55) * 0.028;
-        leanX = state.curX * 1.6;
-        leanY = state.curY * 1.2;
-        rot = state.curX * 7;
-        eyeX = state.curX * 1.7;
-        eyeY = state.curY * 1.5;
+        leanX = state.curX * 2.2;
+        leanY = state.curY * 1.8;
+        rot = state.curX * 10;
+        eyeX = state.curX * 4.6;
+        eyeY = state.curY * 4.0;
       } else {
         state.curX = 0;
         state.curY = 0;
