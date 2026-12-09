@@ -1,34 +1,32 @@
-# Night Desk — community prototype (darknight.online)
+# Night Desk — community library (darknight.online)
 
-**Status: Not deployed.** Static local prototype. No git push, deploy, DNS change or PR.
+**Status:** Static GitHub Pages site. Optional hosted backend is Supabase (see [`SETUP.md`](../../SETUP.md)). With empty `config.js` the site uses `data.js` exactly as the prototype.
 
-**EXAMPLE CONTENT.** Every person, toolkit, article, publication, discussion, count (lanterns, adaptations,
-replies, contributions), version and date is fictional example data held in `data.js`. No real firms, clients or
-statistics. Every page shows an "Example content" banner.
+**EXAMPLE CONTENT.** `data.js` and `supabase/seed.sql` are fictional. No real firms, clients or statistics.
 
 ## Concept
 A community library for management consultants (toolkits, insights, publications, discussions), themed around the
-consultant's night: the late-night deck, the 2 am model check, the night before the steerco, the red-eye.
-Dark Night brand: #0E0E0E base, #14C370 accent, greys #B9B9B9–#DCDCDC, green blob icon. UK English, lang="en-GB".
+consultant's night. Dark Night brand: #0E0E0E base, #14C370 accent, greys #B9B9B9–#DCDCDC. UK English, lang="en-GB".
 
-Vocabulary: Toolkit (versioned reusable asset) · Adapt (make your own copy) · Contribution (improvement offered back)
-· Version (dated note per change) · Lantern (peer thank-you).
+Vocabulary: Toolkit · Adapt · Contribution · Version · Lantern.
 
 ## Pages
 | File | Page |
 |---|---|
 | index.html | Home |
-| toolkits.html | Toolkits library (working filters: search, practice, format, sector, sort; `?practice=` URL param) |
-| toolkit.html?id=steerco-pack | Toolkit detail (any toolkit id works) |
-| insights.html / article.html?id=night-before-steerco | Insights and featured article |
-| library.html | Midnight Library (publications) |
-| contributor.html?id=lena-marsh | Contributor profile with night-hours activity strip |
-| community.html | Discussions |
+| toolkits.html | Toolkits library |
+| toolkit.html?id=steerco-pack | Toolkit detail |
+| insights.html / article.html | Insights |
+| library.html | Midnight Library |
+| contributor.html | Contributor profile (night-hours from activity timestamps when live) |
+| community.html / discussion.html | Discussions and replies |
 | about.html | How it works, contribution guidelines, governance |
+| submit.html | Submit a toolkit (governance acknowledgement) |
+| account.html | Member profile |
+| admin.html | Approve queue and reports |
 
 ## Run locally
-Open `index.html` directly, or serve: `python3 -m http.server` from the parent folder and visit `/community-night/`.
-All links are relative, so it works under a subpath (e.g. GitHub Pages project site). Plain HTML/CSS/vanilla JS, no build step.
+`python3 -m http.server 8000` from the repository root. Optional: `supabase start` and fill a local-only `config.js` (do not commit keys).
 
-## Swap data
-Replace `data.js` (same shape). Buttons such as Adapt, Download, Post reply and Request an invite are non-functional by design.
+## Data
+Without backend config, `data.js` is the catalogue. Buttons stay demo-only. With a connected project, the same pages load live rows and the existing actions (join, adapt, lantern, reply, report, submit) talk to Postgres through RLS.

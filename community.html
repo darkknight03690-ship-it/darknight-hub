@@ -30,7 +30,16 @@
   <p class="eyebrow kicker">Community</p>
   <h1 class="page">Still awake? <span class="accent">So is someone who has solved it.</span></h1>
   <p class="lead">Ask how others structure a pack, test a population or size a market. Answers that help earn lanterns.</p>
-  <div class="actions"><button class="btn" type="button" data-demo>Start a discussion</button></div>
+  <div class="actions"><button class="btn" type="button" data-demo data-action="start-discussion">Start a discussion</button></div>
+  <div class="panel" id="discuss-panel" hidden style="margin-top:24px">
+    <h2>Start a discussion</h2>
+    <form id="discuss-form" class="stack-form">
+      <label>Title<input name="title" required maxlength="160"></label>
+      <label>Channel<select name="channel" id="s-practice"></select></label>
+      <label>Opening note<textarea name="body" placeholder="Be specific. Anonymise everything."></textarea></label>
+      <div class="actions"><button class="btn" type="submit">Post</button></div>
+    </form>
+  </div>
 </div></section>
 <section class="block flush"><div class="wrap split">
   <div><div class="grid g2" id="all-discussions"></div></div>
@@ -38,6 +47,7 @@
   <div class="panel"><h2>House rules</h2><p class="small">Be specific, anonymise everything, and credit the people whose work you build on. <a class="link" href="about.html#governance">Read the governance note</a>.</p></div></aside>
 </div></section>
 <p id="demo-note" class="wrap note" tabindex="-1" role="status" hidden>Example prototype: this action is not connected yet.</p>
+<p id="live-note" class="wrap note" tabindex="-1" role="status" hidden></p>
 </main>
 <footer class="foot">
   <div class="wrap">
@@ -53,7 +63,9 @@
     <div class="legal"><span>Night Desk · a Dark Night project · darknight.online</span><span>Prototype with example content. No client-confidential material.</span></div>
   </div>
 </footer>
+<script src="config.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script type="module" src="js/boot.js"></script>
 </body>
 </html>
