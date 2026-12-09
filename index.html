@@ -99,13 +99,14 @@
       <form onsubmit="return false" aria-label="Join (example, not connected)">
         <label class="sr" for="join-email">Work email</label>
         <input id="join-email" type="email" placeholder="you@example.com" autocomplete="email">
-        <button class="btn" type="button" data-demo>Request an invite</button>
+        <button class="btn" type="button" data-demo data-action="join">Request an invite</button>
         <p class="note" style="width:100%">Example prototype: sign-up is not connected.</p>
       </form>
     </div>
   </div>
 </section>
 <p id="demo-note" class="wrap note" tabindex="-1" role="status" hidden>Example prototype: this action is not connected yet.</p>
+<p id="live-note" class="wrap note" tabindex="-1" role="status" hidden></p>
 </main>
 <footer class="foot">
   <div class="wrap">
@@ -121,7 +122,9 @@
     <div class="legal"><span>Night Desk · a Dark Night project · darknight.online</span><span>Prototype with example content. No client-confidential material.</span></div>
   </div>
 </footer>
+<script src="config.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script type="module" src="js/boot.js"></script>
 </body>
 </html>

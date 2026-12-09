@@ -215,5 +215,14 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--fg);border:
   .brand-sub{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.card:hover{transform:none}}
+.stack-form{display:grid;gap:14px;max-width:640px}
+.stack-form label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.stack-form input,.stack-form select,.stack-form textarea{width:100%;margin-top:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line-2);border-radius:12px;padding:11px 12px;font:inherit}
+.stack-form textarea{min-height:120px}
+.ack{display:flex;gap:12px;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:500;font-size:14px;color:var(--text)}
+.ack input{width:auto;flex:none;margin-top:4px}
+code{font-size:13px;color:var(--green)}
+#live-note{margin-top:16px}
+
 .nav .btn.sm{white-space:nowrap;flex:none}
 @media(max-width:640px){.nav-in{gap:8px}.nav .btn.sm{padding:8px 12px;font-size:13px}.menu-btn{padding:7px 12px;font-size:13px}.brand-name{font-size:17px}}
