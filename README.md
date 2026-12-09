@@ -7,6 +7,7 @@ GitHub Pages is the built-in **Deploy from a branch** builder (`main` / `/`). `.
 - **Night Desk** (consultant community) is the site at the Pages root.
 - The previous Pulse waitlist homepage is preserved at [`classic/`](classic/index.html).
 - Backend setup (Supabase, magic link, migrations): [`SETUP.md`](SETUP.md)
+- Social network, news hub, solution tools and knowledge library: [`apps/web`](apps/web) (Next.js). Architecture: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 - Open-source licences: [`LICENCES.md`](LICENCES.md)
 - Prototype notes: [`docs/night-desk/README.md`](docs/night-desk/README.md)
 

@@ -1,6 +1,6 @@
 # Night Desk — community library (darknight.online)
 
-**Status:** Static GitHub Pages site. Optional hosted backend is Supabase (see [`SETUP.md`](../../SETUP.md)). With empty `config.js` the site uses `data.js` exactly as the prototype.
+**Status:** Static GitHub Pages site plus a Next.js social desk in [`apps/web`](../../apps/web) (draft). Optional hosted backend is Supabase (see [`SETUP.md`](../../SETUP.md)). With empty `config.js` the Pages site uses `data.js` exactly as the prototype. Architecture: [`ARCHITECTURE.md`](../../ARCHITECTURE.md).
 
 **EXAMPLE CONTENT.** `data.js` and `supabase/seed.sql` are fictional. No real firms, clients or statistics.
 

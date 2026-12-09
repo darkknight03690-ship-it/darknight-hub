@@ -6,6 +6,10 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "test:db": "supabase test db",
-    "test:all": "node --test tests/*.test.mjs && supabase test db"
+    "test:all": "node --test tests/*.test.mjs && supabase test db",
+    "web:lint": "npm --prefix apps/web run lint",
+    "web:typecheck": "npm --prefix apps/web run typecheck",
+    "web:test": "npm --prefix apps/web test",
+    "web:e2e": "npm --prefix apps/web run test:e2e"
   }
 }

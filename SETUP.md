@@ -133,3 +133,18 @@ python3 -m http.server 8000
 ```
 
 Point a **local-only** copy of `config.js` at `http://127.0.0.1:54321` and the anon key from `supabase status`. Do not commit those values. Magic-link emails appear in Mailpit: `http://127.0.0.1:54324`.
+
+## Social app (`apps/web`)
+
+The Next.js desk is separate from Pages. After `supabase start`:
+
+```bash
+cd apps/web
+cp .env.example .env.local   # then paste URL, anon and service-role from supabase status
+npm install
+npm run dev
+```
+
+Hourly news ingest and the agent worker are Vercel cron routes (`/api/cron/news`, `/api/cron/agents`). Set `CRON_SECRET` on Vercel. Leave `AI_API_KEY` empty to keep the mock provider.
+
+Seed (`supabase/seed_social.sql`) is EXAMPLE content: fictional people, North Lantern Holdings tool files, and cited library entries. News items are **not** seeded; they are fetched from public RSS.
