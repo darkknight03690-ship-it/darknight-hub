@@ -121,8 +121,15 @@
 .snip-commits{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .snip-commits li{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;font-size:13px;color:var(--text)}
 .snip-commits .sha{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--green);font-size:11px;font-weight:700}
-.snip-tile p{margin:0 0 8px;font-size:14px}
-.snip-agent-body{display:grid;gap:10px}
+.snip-tile p,.snip-insight p,.snip-lib p,.snip-files p{margin:0 0 8px;font-size:14px}
+.snip-files ul{list-style:none;margin:0 0 10px;padding:0}
+.snip-files li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px;color:var(--text)}
+.snip-files li:first-child{border-top:0;padding-top:0}
+.snip-files .ver{color:var(--green);font-size:11px;font-weight:700;flex:none}
+.cite{margin:0;font-size:12px;color:var(--dim)}
+.sample-note{margin:0 0 16px;font-size:13px;color:var(--dim);max-width:var(--measure)}
+.snip-foot .sample-note{display:inline;margin:0 10px 0 0}
+.snip-agent-body{display:grid;gap:10px;min-height:0}
 
 .split-copy{display:grid;grid-template-columns:1.05fr .95fr;gap:32px;align-items:center}
 .ticks{list-style:none;display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:8px 0 0}
