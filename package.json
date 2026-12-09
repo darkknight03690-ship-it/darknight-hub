@@ -1,0 +1,17 @@
+{
+  "name": "night-desk",
+  "private": true,
+  "type": "module",
+  "description": "Night Desk static GitHub Pages site plus the Join the desk API.",
+  "scripts": {
+    "dev:api": "node scripts/join-dev-server.mjs",
+    "dev:site": "python3 -m http.server 8000",
+    "test": "node --test --test-concurrency=1 tests/join-*.test.mjs",
+    "test:e2e": "playwright test",
+    "test:db": "supabase test db"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@playwright/test": "^1.57.0"
+  }
+}
