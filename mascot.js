@@ -38,6 +38,10 @@
         '<g class="nd-mascot-sparkle" opacity="0">' +
           '<path d="M7.2 8 L8.15 11.05 L11.2 12 L8.15 12.95 L7.2 16 L6.25 12.95 L3.2 12 L6.25 11.05Z" fill="#FFF6A3"/>' +
           '<path d="M40.6 22 L41.2 23.9 L43.1 24.5 L41.2 25.1 L40.6 27 L40 25.1 L38.1 24.5 L40 23.9Z" fill="#FFF6A3"/>' +
+        "</g>" +
+        '<g class="nd-mascot-sleepy" opacity="0">' +
+          '<path d="M22.6 18.4 Q25.1 21.2 27.6 18.4" fill="none" stroke="' + EYE + '" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M31.4 18.4 Q33.9 21.2 36.4 18.4" fill="none" stroke="' + EYE + '" stroke-width="2.4" stroke-linecap="round"/>' +
         "</g>"
       );
     }
@@ -338,6 +342,14 @@
       state.heart.setAttribute("opacity", Math.max(0, Math.min(1, pose.heart)).toFixed(3));
       state.heart.setAttribute("transform", "translate(0 " + pose.heartY.toFixed(3) + ")");
       state.sparkle.setAttribute("opacity", Math.max(0, Math.min(1, pose.sparkle)).toFixed(3));
+      if (state.sleepyEl) {
+        var sleep = state.sleepy || 0;
+        state.sleepyEl.setAttribute("opacity", sleep.toFixed(3));
+        if (sleep > 0.45) {
+          state.eyeBlink.setAttribute("opacity", "0");
+          state.eyesHappy.setAttribute("opacity", "0");
+        }
+      }
     }
 
     static loop(state) {
@@ -359,6 +371,8 @@
         eyesHappy: host.querySelector(".nd-mascot-eyes-happy"),
         heart: host.querySelector(".nd-mascot-heart"),
         sparkle: host.querySelector(".nd-mascot-sparkle"),
+        sleepyEl: host.querySelector(".nd-mascot-sleepy"),
+        sleepy: 0,
         reduced: reduced,
         pointerOn: false,
         hoverOn: false,
@@ -387,6 +401,7 @@
       };
       this.queueBlink(state, state.born);
       this.queueIdle(state, state.born);
+      host._nd = state;
       this.attachPointer(state);
       this.attachPlay(state);
       this.loop(state);
@@ -413,11 +428,290 @@
     }
   }
 
+  NightDeskMascot.guide = function () {
+    if (!document.body || !document.body.classList.contains("lp")) return;
+    if (this.prefersReduced()) return;
+    try {
+      if (window.sessionStorage && sessionStorage.getItem("nd-buddy-home") === "1") return;
+    } catch (err) { return; }
+
+    var self = this;
+    var tile = document.querySelector(".nav .nd-mascot--brand");
+    if (!tile) return;
+
+    var wrap = document.createElement("div");
+    wrap.className = "nd-buddy";
+    wrap.setAttribute("aria-hidden", "true");
+    wrap.innerHTML =
+      '<button type="button" class="nd-buddy-x" tabindex="-1" aria-hidden="true" title="Send home">×</button>' +
+      '<span class="nd-buddy-bubble"></span>' +
+      '<span class="nd-buddy-lantern"></span>' +
+      '<span class="nd-mascot nd-mascot--brand" data-nd-mascot="buddy"></span>';
+    document.body.appendChild(wrap);
+    var host = wrap.querySelector("[data-nd-mascot='buddy']");
+    this.fill(host);
+    var state = host._nd;
+    var bubble = wrap.querySelector(".nd-buddy-bubble");
+    var homeBtn = wrap.querySelector(".nd-buddy-x");
+    var said = {};
+    var out = false;
+    var dismissed = false;
+    var x = 0, y = 0, vx = 0, vy = 0, sc = 0.5, vsc = 0;
+    var sx = 1, sy = 1;
+    var lastY = window.scrollY;
+    var lastT = performance.now();
+    var scrollV = 0;
+    var settle = 0;
+    var mood = "";
+    var lastMood = "";
+    var active = null;
+    var bubbleUntil = 0;
+    var hopUntil = 0;
+
+    function tileRect() {
+      return tile.getBoundingClientRect();
+    }
+    function size() {
+      return window.innerWidth < 640 ? 44 : 68;
+    }
+    function homePos() {
+      var r = tileRect();
+      var s = size();
+      return { x: r.left + (r.width - s) / 2, y: r.top + (r.height - s) / 2, scale: r.width / s };
+    }
+    function dockH() {
+      var dock = document.querySelector(".dock");
+      if (!dock) return 0;
+      var cs = window.getComputedStyle(dock);
+      if (cs.display === "none" || cs.position !== "fixed") return 0;
+      return dock.getBoundingClientRect().height || 0;
+    }
+    function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+    function spring(cur, vel, target, dt, k, c) {
+      var acc = (target - cur) * k - vel * c;
+      vel += acc * dt;
+      cur += vel * dt;
+      return { cur: cur, vel: vel };
+    }
+    function speak(id, text) {
+      if (said[id] || !text) return;
+      said[id] = true;
+      bubble.textContent = text;
+      bubble.classList.add("is-on");
+      bubbleUntil = performance.now() + 2400;
+    }
+    function setMood(next, lineId, line) {
+      mood = next;
+      if (state) {
+        state.sleepy = next === "sleepy" ? 1 : 0;
+      }
+      wrap.classList.toggle("is-lantern", next === "lantern");
+      wrap.classList.toggle("is-dawn", next === "dawn" || next === "nudge");
+      wrap.classList.toggle("is-worry", next === "worry");
+      if (next !== lastMood) {
+        if (next === "heart" && state) self.startReaction(state, performance.now());
+        if (next === "dawn" && state) {
+          state.reactKind = "happy";
+          state.reactAt = performance.now();
+          state.reactUntil = state.reactAt + 720;
+        }
+        if (line) speak(lineId, line);
+        lastMood = next;
+      }
+    }
+    function targetPos() {
+      var s = size();
+      var pad = 16;
+      var dh = dockH();
+      var navH = 72;
+      var mobile = window.innerWidth < 640;
+      var wraps = document.querySelectorAll(".lp .wrap");
+      var wrapR = window.innerWidth - pad;
+      if (wraps.length) wrapR = wraps[0].getBoundingClientRect().right;
+      var tx, ty;
+      if (mobile) {
+        tx = window.innerWidth - pad - s;
+        ty = window.innerHeight - dh - pad - s;
+      } else {
+        if (window.innerWidth - wrapR >= s + pad) {
+          tx = wrapR + Math.max(8, (window.innerWidth - wrapR - s) / 2);
+        } else {
+          tx = window.innerWidth - pad - s;
+        }
+        ty = window.innerHeight - pad - s;
+        if (active) {
+          var r = active.getBoundingClientRect();
+          var mid = r.top + Math.min(Math.max(r.height, 80), window.innerHeight * 0.5) * 0.4;
+          ty = clamp(mid - s / 2, navH + pad, window.innerHeight - pad - s);
+        }
+      }
+      return { x: tx, y: ty, scale: 1 };
+    }
+    function goHomeSession() {
+      try { sessionStorage.setItem("nd-buddy-home", "1"); } catch (e) {}
+      dismissed = true;
+      out = false;
+      hopUntil = performance.now() + 520;
+      wrap.classList.remove("is-lantern", "is-dawn", "is-worry");
+      bubble.classList.remove("is-on");
+    }
+    function readActive() {
+      var mid = window.innerHeight * 0.42;
+      var nodes = document.querySelectorAll(".scene, #struggle, #turn, #glory, #together, #open, #join");
+      var best = null, bestD = 1e9;
+      for (var i = 0; i < nodes.length; i++) {
+        var r = nodes[i].getBoundingClientRect();
+        if (r.bottom < 80 || r.top > window.innerHeight - 40) continue;
+        if (r.top <= mid && r.bottom >= mid) {
+          best = nodes[i];
+          bestD = 0;
+          continue;
+        }
+        if (bestD === 0) continue;
+        var d = Math.abs((r.top + r.bottom) / 2 - mid);
+        if (d < bestD) { bestD = d; best = nodes[i]; }
+      }
+      active = best;
+      if (!out) { setMood(""); return; }
+      if (!best) { setMood("idle"); return; }
+      var id = best.id;
+      var t = best.getAttribute("data-t");
+      if (t === "21:30") setMood("night", "n2130", "start again");
+      else if (t === "23:45") setMood("night", "n2345", "page one");
+      else if (t === "02:00") setMood("sleepy", "n0200", "2 am again?");
+      else if (t === "05:10") setMood("stretch", "n0510", "before landing");
+      else if (id === "struggle") setMood("worry", "struggle", "blank page");
+      else if (id === "turn") setMood("heart", "turn", "someone solved this!");
+      else if (id === "glory") setMood("dawn", "glory", "morning comes");
+      else if (id === "together") setMood("lantern", "together", "share the light");
+      else if (id === "open") setMood("peek", "open", "open the code");
+      else if (id === "join") setMood("nudge", "join", "join the desk");
+      else setMood("idle");
+    }
+
+    wrap.addEventListener("dblclick", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      goHomeSession();
+    });
+    homeBtn.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      goHomeSession();
+    });
+
+    var io = new IntersectionObserver(function () { readActive(); }, { threshold: [0.15, 0.4, 0.6] });
+    document.querySelectorAll(".scene, #struggle, #turn, #glory, #together, #open, #join").forEach(function (el) { io.observe(el); });
+
+    var start = homePos();
+    x = start.x; y = start.y; sc = start.scale;
+    wrap.classList.add("is-home");
+
+    function tick(now) {
+      var dt = Math.min(0.033, (now - lastT) / 1000) || 0.016;
+      lastT = now;
+      var dy = window.scrollY - lastY;
+      lastY = window.scrollY;
+      scrollV += (dy / Math.max(dt, 0.008) - scrollV) * 0.25;
+
+      var hero = document.querySelector(".lp-hero");
+      var heroBottom = hero ? hero.getBoundingClientRect().bottom : 120;
+      var wantOut = !dismissed && heroBottom < 200;
+      if (wantOut !== out) {
+        out = wantOut;
+        hopUntil = now + 480;
+        if (out) {
+          wrap.classList.remove("is-home");
+          var from = homePos();
+          x = from.x; y = from.y; sc = from.scale;
+          vy = -420;
+          vx = 90;
+        }
+      }
+
+      wrap.classList.toggle("is-out", out);
+
+      var dest = out ? targetPos() : homePos();
+      var k = 140, c = 18;
+      var a = spring(x, vx, dest.x, dt, k, c); x = a.cur; vx = a.vel;
+      var b = spring(y, vy, dest.y, dt, k, c); y = b.cur; vy = b.vel;
+      var d = spring(sc, vsc, dest.scale, dt, 160, 20); sc = d.cur; vsc = d.vel;
+
+      var stretch = clamp(scrollV / 1400, -0.22, 0.22);
+      if (Math.abs(scrollV) < 40) {
+        settle += dt;
+        var wob = Math.sin(settle * 14) * Math.exp(-settle * 3.2) * 0.06;
+        sx = 1 + wob;
+        sy = 1 - wob;
+      } else {
+        settle = 0;
+        sy = 1 + Math.abs(stretch);
+        sx = 1 - Math.abs(stretch) * 0.7;
+      }
+      if (mood === "stretch") {
+        var st = 0.5 + 0.5 * Math.sin(now / 220);
+        sx = 1.16; sy = 0.86 + st * 0.04;
+      }
+      if (mood === "worry") {
+        x += Math.sin(now / 70) * 1.2;
+      }
+      if (mood === "nudge") {
+        x += Math.sin(now / 180) * 3;
+      }
+
+      if (!out && Math.hypot(x - dest.x, y - dest.y) < 3 && Math.abs(vx) < 12) {
+        wrap.classList.add("is-home");
+      }
+      tile.classList.toggle("is-away", !wrap.classList.contains("is-home"));
+
+      wrap.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + "," + sc.toFixed(4) + ")";
+      host.style.transform = "scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
+
+      var dawn = parseFloat(document.documentElement.style.getPropertyValue("--dawn") || "0") || 0;
+      wrap.style.filter = (mood === "dawn" || dawn > 0.55) ? "brightness(" + (1 + dawn * 0.22).toFixed(3) + ")" : "";
+
+      if (!out || (bubbleUntil && now > bubbleUntil)) {
+        bubble.classList.remove("is-on");
+        if (!out) bubbleUntil = 0;
+      }
+
+      if (state && mood === "night") {
+        var rail = document.querySelector(".night-rail li.is-on");
+        if (rail) {
+          var rr = rail.getBoundingClientRect();
+          self.aimFromPointer(state, rr.left + 16, rr.top + 12);
+        }
+      } else if (state && mood === "peek") {
+        var gh = document.querySelector("#open .btn");
+        if (gh) {
+          var gb = gh.getBoundingClientRect();
+          self.aimFromPointer(state, gb.left + gb.width / 2, gb.top + gb.height / 2);
+        }
+      } else if (state && mood === "nudge") {
+        var jb = document.querySelector("#join .btn");
+        if (jb) {
+          var jr = jb.getBoundingClientRect();
+          self.aimFromPointer(state, jr.left + jr.width / 2, jr.top + jr.height / 2);
+        }
+      } else if (state && !state.pointerOn && Math.abs(scrollV) > 30) {
+        state.targetY = clamp(scrollV / 900, -1, 1);
+        state.targetX = out ? -0.25 : 0;
+      }
+
+      readActive();
+      window.requestAnimationFrame(tick);
+    }
+    window.requestAnimationFrame(tick);
+    window.addEventListener("resize", readActive, { passive: true });
+  };
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
       NightDeskMascot.mount();
+      NightDeskMascot.guide();
     });
   } else {
     NightDeskMascot.mount();
+    NightDeskMascot.guide();
   }
 })();
