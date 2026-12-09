@@ -1,4 +1,4 @@
-/* Night Desk prototype — renders pages from data.js (example data only). Vanilla JS, no build step. */
+/* Night Desk — renders pages from data.js (example data only). Vanilla JS, no build step. */
 (function () {
   "use strict";
   var D = window.ND;
@@ -144,7 +144,7 @@
       $("#ar-title").textContent = i.title;
       $("#ar-meta").innerHTML = 'By <a class="link" href="contributor.html?id=' + esc(a.id) + '">' + esc(a.name) + "</a> · " + fmtDate(i.date) + " · " + esc(i.read) + " read";
       var body = i.body ? i.body.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") :
-        '<p class="lead">' + esc(i.excerpt) + '</p><p class="muted">Example prototype: only the featured article has full text. <a class="link" href="article.html?id=night-before-steerco">Read the featured article</a>.</p>';
+        '<p class="lead">' + esc(i.excerpt) + '</p><p class="muted">Only the featured article has full text. <a class="link" href="article.html?id=night-before-steerco">Read the featured article</a>.</p>';
       if (i.checklist) body += '<h2 style="font-size:24px;margin-top:32px">Before you close the laptop</h2><ul class="checklist">' + i.checklist.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
       $("#ar-body").innerHTML = body;
       $("#ar-more").innerHTML = D.insights.filter(function (x) { return x.id !== i.id; }).slice(0, 3).map(insightCard).join("");
