@@ -1,4 +1,4 @@
-/* Night Desk blob-bat mascot — lives in the header brand tile. */
+/* Night Desk cloud-blob mascot — lives in the header brand tile. */
 .nd-mascot{
   pointer-events:none;
   user-select:none;
@@ -18,13 +18,13 @@
   transform-origin:center;
 }
 .nd-mascot--brand{
-  width:32px;
-  height:32px;
+  width:36px;
+  height:36px;
 }
 .nav .tile .nd-mascot--brand,
 .nav .tile .nd-mascot--brand svg{
-  width:32px;
-  height:32px;
+  width:36px;
+  height:36px;
 }
 
 @media(prefers-reduced-motion:reduce){

@@ -1,12 +1,33 @@
-/* Night Desk blob-bat mascot — header tile, pointer tracking, idle blink. Vanilla JS. */
+/* Night Desk cloud-blob mascot — header tile, pointer tracking, idle blink. Vanilla JS. */
 (function () {
   "use strict";
 
-  var FILL = "#5FBF7A";
-  var EYE = "#141414";
-  var BLUSH = "#E47A8A";
+  var FILL = "#53C87A";
+  var EYE = "#171717";
 
   class NightDeskMascot {
+    static bodyMarkup() {
+      return (
+        '<circle cx="24" cy="25.8" r="14.4" fill="' + FILL + '"/>' +
+        '<circle cx="13.6" cy="27.6" r="12.4" fill="' + FILL + '"/>' +
+        '<circle cx="34.2" cy="24.6" r="12.2" fill="' + FILL + '"/>' +
+        '<circle cx="17.6" cy="17.8" r="10.4" fill="' + FILL + '"/>' +
+        '<circle cx="29.4" cy="16.8" r="10.8" fill="' + FILL + '"/>' +
+        '<circle cx="24.4" cy="33.4" r="11" fill="' + FILL + '"/>' +
+        '<circle cx="12.2" cy="21.6" r="8.6" fill="' + FILL + '"/>' +
+        '<circle cx="36.2" cy="19.6" r="8.4" fill="' + FILL + '"/>' +
+        '<circle cx="32.2" cy="31.6" r="9" fill="' + FILL + '"/>' +
+        '<g class="nd-mascot-eye-track">' +
+          '<g transform="rotate(-15 29.2 18.2)">' +
+            '<g class="nd-mascot-eye-blink">' +
+              '<rect class="nd-mascot-eye" x="22.6" y="12.4" width="5" height="11.6" rx="2.5" fill="' + EYE + '"/>' +
+              '<rect class="nd-mascot-eye" x="31.4" y="12.4" width="5" height="11.6" rx="2.5" fill="' + EYE + '"/>' +
+            "</g>" +
+          "</g>" +
+        "</g>"
+      );
+    }
+
     static mount() {
       var hosts = document.querySelectorAll("[data-nd-mascot='brand']");
       for (var i = 0; i < hosts.length; i++) this.fill(hosts[i]);
@@ -23,30 +44,7 @@
       return (
         '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" focusable="false">' +
           '<g class="nd-mascot-body">' +
-            '<path fill="' + FILL + '" d="M40.8 8.2a3.6 3.6 0 1 0 .2 6.2 4.6 4.6 0 1 1-.2-6.2z"/>' +
-            '<g class="nd-mascot-wing nd-mascot-wing--l">' +
-              '<ellipse cx="8.8" cy="27.4" rx="5" ry="4" fill="' + FILL + '"/>' +
-              '<ellipse cx="7.4" cy="30.6" rx="3.2" ry="2.6" fill="' + FILL + '"/>' +
-            "</g>" +
-            '<g class="nd-mascot-wing nd-mascot-wing--r">' +
-              '<ellipse cx="39.2" cy="26.6" rx="5" ry="4" fill="' + FILL + '"/>' +
-              '<ellipse cx="40.6" cy="29.8" rx="3.2" ry="2.6" fill="' + FILL + '"/>' +
-            "</g>" +
-            '<ellipse cx="19.6" cy="13.4" rx="3.05" ry="3.7" fill="' + FILL + '"/>' +
-            '<ellipse cx="26.6" cy="13.2" rx="3.05" ry="3.7" fill="' + FILL + '"/>' +
-            '<ellipse cx="24" cy="27" rx="13.6" ry="12" fill="' + FILL + '"/>' +
-            '<ellipse cx="14" cy="27.4" rx="8.4" ry="8" fill="' + FILL + '"/>' +
-            '<ellipse cx="33.6" cy="25.6" rx="9" ry="8.6" fill="' + FILL + '"/>' +
-            '<ellipse cx="19.6" cy="20.4" rx="8" ry="7.2" fill="' + FILL + '"/>' +
-            '<ellipse cx="28.4" cy="32.2" rx="8.2" ry="7" fill="' + FILL + '"/>' +
-            '<ellipse cx="16.8" cy="30.2" rx="2.4" ry="1.4" fill="' + BLUSH + '" opacity="0.45"/>' +
-            '<ellipse cx="32.4" cy="29.2" rx="2.4" ry="1.4" fill="' + BLUSH + '" opacity="0.45"/>' +
-            '<g class="nd-mascot-eye-track">' +
-              '<g class="nd-mascot-eye-blink">' +
-                '<rect class="nd-mascot-eye" x="23.8" y="21.5" width="3.2" height="7.4" rx="1.6" fill="' + EYE + '"/>' +
-                '<rect class="nd-mascot-eye" x="29.2" y="21.2" width="3.2" height="7.4" rx="1.6" fill="' + EYE + '"/>' +
-              "</g>" +
-            "</g>" +
+            this.bodyMarkup() +
           "</g>" +
         "</svg>"
       );
@@ -108,10 +106,6 @@
       state.nextBlink = now + wait;
     }
 
-    static queueFlap(state, now) {
-      state.nextFlap = now + 4200 + Math.random() * 4200;
-    }
-
     static applyBlink(state, now) {
       if (state.blinkUntil && now < state.blinkUntil) {
         var t = (now - state.blinkAt) / 150;
@@ -130,30 +124,8 @@
       }
     }
 
-    static applyFlap(state, now) {
-      if (state.reduced) {
-        state.flap = 0;
-        return;
-      }
-      if (state.flapUntil && now < state.flapUntil) {
-        var p = (now - state.flapAt) / 460;
-        state.flap = Math.sin(p * Math.PI * 2) * 16;
-        return;
-      }
-      if (state.flapUntil && now >= state.flapUntil) {
-        state.flap = 0;
-        state.flapUntil = 0;
-        this.queueFlap(state, now);
-      }
-      if (now >= state.nextFlap) {
-        state.flapAt = now;
-        state.flapUntil = now + 460;
-      }
-    }
-
     static paint(state, now) {
       this.applyBlink(state, now);
-      this.applyFlap(state, now);
 
       var bob = 0;
       var leanX = 0;
@@ -162,7 +134,6 @@
       var breath = 1;
       var eyeX = 0;
       var eyeY = 0;
-      var flap = state.flap || 0;
 
       if (!state.reduced) {
         var ease = 0.14;
@@ -186,24 +157,18 @@
         "translate(" +
           (24 + leanX).toFixed(3) +
           " " +
-          (25.4 + leanY + bob).toFixed(3) +
+          (25.8 + leanY + bob).toFixed(3) +
           ") rotate(" +
           rot.toFixed(3) +
           ") scale(1 " +
           breath.toFixed(4) +
-          ") translate(-24 -25.4)"
+          ") translate(-24 -25.8)"
       );
       state.eyeTrack.setAttribute(
         "transform",
         "translate(" + eyeX.toFixed(3) + " " + eyeY.toFixed(3) + ")"
       );
       state.eyeBlink.style.transform = "scaleY(" + state.blinkS.toFixed(3) + ")";
-      if (state.wingL) {
-        state.wingL.setAttribute("transform", "rotate(" + (-flap).toFixed(3) + " 12.2 26.4)");
-      }
-      if (state.wingR) {
-        state.wingR.setAttribute("transform", "rotate(" + flap.toFixed(3) + " 35.8 25.8)");
-      }
     }
 
     static loop(state) {
@@ -222,8 +187,6 @@
         body: host.querySelector(".nd-mascot-body"),
         eyeTrack: host.querySelector(".nd-mascot-eye-track"),
         eyeBlink: host.querySelector(".nd-mascot-eye-blink"),
-        wingL: host.querySelector(".nd-mascot-wing--l"),
-        wingR: host.querySelector(".nd-mascot-wing--r"),
         reduced: reduced,
         pointerOn: false,
         targetX: 0,
@@ -234,15 +197,10 @@
         blinkAt: 0,
         blinkUntil: 0,
         nextBlink: 0,
-        flap: 0,
-        flapAt: 0,
-        flapUntil: 0,
-        nextFlap: 0,
         born: performance.now(),
         raf: 0
       };
       this.queueBlink(state, state.born);
-      this.queueFlap(state, state.born);
       this.attachPointer(state);
       this.loop(state);
 
@@ -255,17 +213,12 @@
           state.targetY = 0;
           state.curX = 0;
           state.curY = 0;
-          state.flap = 0;
         }
       };
       if (mq.addEventListener) mq.addEventListener("change", onChange);
       else if (mq.addListener) mq.addListener(onChange);
     }
   }
-
-  NightDeskMascot.staticSvg = function () {
-    return NightDeskMascot.svg();
-  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
