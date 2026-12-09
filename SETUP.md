@@ -114,7 +114,7 @@ The migration creates a private bucket `toolkit-files` (50 MiB, office-documen
 
 ## 9. Confirm it is live
 
-1. Open `https://darkknight03690-ship-it.github.io/darknight-hub/` — the top banner should mention a live desk, not only the prototype line.
+1. Open `https://darkknight03690-ship-it.github.io/darknight-hub/` — the hero kicker should read “For the consultants, by the consultants”.
 2. Request an invite with your email; open the magic link.
 3. Submit a toolkit, tick the governance acknowledgement, and approve it from **Admin**.
 4. Adapt it, light a lantern, post a reply.

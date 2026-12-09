@@ -228,7 +228,7 @@ window.NDApp = (function () {
       $("#ar-title").textContent = i.title;
       $("#ar-meta").innerHTML = 'By <a class="link" href="contributor.html?id=' + esc(a.id) + '">' + esc(a.name) + "</a> · " + fmtDate(i.date) + " · " + esc(i.read) + " read";
       var body = i.body && i.body.length ? i.body.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") :
-        '<p class="lead">' + esc(i.excerpt) + '</p><p class="muted">Example prototype: only the featured article has full text. <a class="link" href="article.html?id=night-before-steerco">Read the featured article</a>.</p>';
+        '<p class="lead">' + esc(i.excerpt) + '</p><p class="muted">Only the featured article has full text. <a class="link" href="article.html?id=night-before-steerco">Read the featured article</a>.</p>';
       if (i.checklist && i.checklist.length) body += '<h2 style="font-size:24px;margin-top:32px">Before you close the laptop</h2><ul class="checklist">' + i.checklist.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
       $("#ar-body").innerHTML = body;
       $("#ar-more").innerHTML = D.insights.filter(function (x) { return x.id !== i.id; }).slice(0, 3).map(insightCard).join("");
@@ -300,7 +300,7 @@ window.NDApp = (function () {
       var box = $("#account-body");
       if (!box) return;
       if (!D.live) {
-        box.innerHTML = '<p class="muted">Example prototype: sign-in is not connected yet. Paste the hosted project URL and anon key in <code>config.js</code> to enable it. See SETUP.md.</p>';
+        box.innerHTML = '<p class="muted">Sign-in is not connected yet. Paste the hosted project URL and anon key in <code>config.js</code> to enable it. See SETUP.md.</p>';
         return;
       }
       if (!D.me) {

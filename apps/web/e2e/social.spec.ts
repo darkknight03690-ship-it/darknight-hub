@@ -33,8 +33,10 @@ test.describe("Profile, About and Messenger", () => {
   test("landing pain points are readable at 360 and 1920", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/");
+    await expect(page.getByText("For the consultants, by the consultants")).toBeVisible();
     await expect(page.getByRole("heading", { name: /Finish the pack/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Find a peer fast" })).toBeVisible();
+    await expect(page.getByText(/prototype/i)).toHaveCount(0);
     await shot(page, "landing-360");
     await page.setViewportSize({ width: 1920, height: 900 });
     await page.goto("/");
@@ -45,7 +47,8 @@ test.describe("Profile, About and Messenger", () => {
     test.setTimeout(180_000);
     await signIn(page);
 
-    await expect(page.getByText("Example content")).toHaveCount(0);
+    await expect(page.getByText(/example content/i)).toHaveCount(0);
+    await expect(page.getByText(/prototype/i)).toHaveCount(0);
 
     await page.goto("/u/night-e2e");
     await expect(page.getByRole("heading", { name: /Night E2E/ })).toBeVisible();

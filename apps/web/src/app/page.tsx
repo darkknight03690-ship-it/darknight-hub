@@ -46,7 +46,9 @@ export default async function LandingPage() {
         </div>
       </header>
       <main className="flex flex-1 flex-col justify-center py-12 sm:py-16">
-        <p className="example-banner w-fit">For management consultants · live desk</p>
+        <p className="w-fit rounded-full border border-[#262626] px-3 py-1 text-sm text-[#c8c8c8]">
+          For the consultants, by the consultants
+        </p>
         <h1 className="mt-6 max-w-[16ch] text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
           Finish the pack. Find a peer. Keep the handover.
         </h1>
