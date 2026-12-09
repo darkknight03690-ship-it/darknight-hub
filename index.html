@@ -3,127 +3,384 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Night Desk · The consultant's night shift, shared</title>
-<meta name="description" content="A community library of toolkits, insights and publications for management consultants. Example prototype.">
+<meta name="theme-color" content="#0E0E0E">
+<title>Night Desk · For the consultants, by the consultants</title>
+<meta name="description" content="For the consultants, by the consultants. Night Desk is the free, open home where consultants share the toolkits, insights and agents that got them through the night.">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="mascot.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="land.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
-<body data-page="home">
+<body data-page="home" class="lp">
 <a class="skip" href="#main">Skip to content</a>
+<canvas class="sky" id="sky" aria-hidden="true"></canvas>
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="index.html" aria-label="Night Desk home"><span class="tile"><span class="nd-mascot nd-mascot--brand" data-nd-mascot="brand" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25.8" r="14.4" fill="#53C87A"/><circle cx="13.6" cy="27.6" r="12.4" fill="#53C87A"/><circle cx="34.2" cy="24.6" r="12.2" fill="#53C87A"/><circle cx="17.6" cy="17.8" r="10.4" fill="#53C87A"/><circle cx="29.4" cy="16.8" r="10.8" fill="#53C87A"/><circle cx="24.4" cy="33.4" r="11" fill="#53C87A"/><circle cx="12.2" cy="21.6" r="8.6" fill="#53C87A"/><circle cx="36.2" cy="19.6" r="8.4" fill="#53C87A"/><circle cx="32.2" cy="31.6" r="9" fill="#53C87A"/><g transform="rotate(-15 29.2 18.2)"><rect x="22.6" y="12.4" width="5" height="11.6" rx="2.5" fill="#171717"/><rect x="31.4" y="12.4" width="5" height="11.6" rx="2.5" fill="#171717"/></g></svg></span></span><span><span class="brand-name">Night Desk</span><span class="brand-sub">by Dark Night · darknight.online</span></span></a>
+    <a class="brand" href="index.html"><span class="tile"><span class="nd-mascot nd-mascot--brand" data-nd-mascot="brand" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25.8" r="14.4" fill="#53C87A"/><circle cx="13.6" cy="27.6" r="12.4" fill="#53C87A"/><circle cx="34.2" cy="24.6" r="12.2" fill="#53C87A"/><circle cx="17.6" cy="17.8" r="10.4" fill="#53C87A"/><circle cx="29.4" cy="16.8" r="10.8" fill="#53C87A"/><circle cx="24.4" cy="33.4" r="11" fill="#53C87A"/><circle cx="12.2" cy="21.6" r="8.6" fill="#53C87A"/><circle cx="36.2" cy="19.6" r="8.4" fill="#53C87A"/><circle cx="32.2" cy="31.6" r="9" fill="#53C87A"/><g transform="rotate(-15 29.2 18.2)"><rect x="22.6" y="12.4" width="5" height="11.6" rx="2.5" fill="#171717"/><rect x="31.4" y="12.4" width="5" height="11.6" rx="2.5" fill="#171717"/></g></svg></span></span><span><span class="brand-name">Night Desk</span><span class="brand-sub">by Dark Night · darknight.online</span></span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
     <nav class="nav-links" id="primary-nav" aria-label="Primary">
-      <a href="index.html" aria-current="page">Home</a>
       <a href="toolkits.html">Toolkits</a>
       <a href="insights.html">Insights</a>
       <a href="library.html">Midnight Library</a>
+      <a href="docs.html#agents">Agents</a>
       <a href="community.html">Community</a>
-      <a href="about.html">How it works</a>
+      <a href="developers.html">Open source</a>
     </nav>
-    <a class="btn sm" href="index.html#join">Join the desk</a>
+    <a class="btn sm" href="#join">Join the desk</a>
   </div>
 </header>
 <main id="main">
-<section class="hero">
+
+<section class="hero lp-hero">
   <div class="wrap hero-in">
     <div>
-      <p class="eyebrow kicker">For management consultants · Example prototype</p>
-      <h1>The real work happens after dark. <span class="accent">Start from a proven version.</span></h1>
-      <p class="lead">Night Desk is a community library of ready-to-use toolkits, insights and publications, built by consultants for the late-night deck, the 2 am model check and the night before the steerco.</p>
+      <p class="eyebrow kicker">For the consultants, by the consultants</p>
+      <h1>You were never meant to build it <em class="accent">alone.</em></h1>
+      <p class="lead">The deck at 21:30. The model at 02:00. The steerco at nine. Night Desk is where consultants share the versions that got them through.</p>
       <div class="actions">
-        <a class="btn" href="toolkits.html">Browse toolkits</a>
-        <a class="btn ghost" href="about.html"><span class="sq" aria-hidden="true"></span>How it works</a>
+        <a class="btn" href="toolkits.html">Explore the library</a>
+        <a class="btn ghost" href="https://github.com/darkknight03690-ship-it/darknight-hub" rel="noopener">Build with us on GitHub</a>
       </div>
+      <p class="trust">Free, start to end · MIT licence on GitHub · No client-confidential material</p>
+      <p class="sample-note">Sample content.</p>
     </div>
-    <aside class="clock" aria-label="A consultant's night">
-      <h3>A consultant's night</h3>
-      <ol>
-        <li><time>21:30</time><span>The late-night deck: storyline before slides</span></li>
-        <li><time>23:45</time><span>The night before the steerco: decisions first</span></li>
-        <li><time>02:00</time><span>The model check: do the numbers tie?</span></li>
-        <li><time>05:10</time><span>The red-eye: read the client brief before landing</span></li>
-      </ol>
-    </aside>
+    <figure class="snip snip-hero" data-snip="night" aria-label="Example night timeline">
+      <div class="snip-bar"><span class="snip-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>A consultant's night</span></div>
+      <div class="snip-body">
+        <ol class="hero-times snip-times">
+          <li class="is-now"><time>21:30</time><span>The late-night deck</span></li>
+          <li><time>23:45</time><span>The night before the steerco</span></li>
+          <li><time>02:00</time><span>The model check</span></li>
+          <li><time>05:10</time><span>The red-eye</span></li>
+        </ol>
+        <p class="snip-type"><span class="type-line">Opening from a proven pack, not a blank file.</span></p>
+      </div>
+    </figure>
   </div>
+</section>
+
+<section class="night" id="life" aria-labelledby="life-title">
+  <div class="wrap night-in">
+    <div class="night-rail">
+      <p class="rail-kicker" id="life-title">A consultant's night</p>
+      <ol>
+        <li><a href="#scene-2130"><time>21:30</time><span>Deck</span></a></li>
+        <li><a href="#scene-2345"><time>23:45</time><span>Steerco</span></a></li>
+        <li><a href="#scene-0200"><time>02:00</time><span>Model</span></a></li>
+        <li><a href="#scene-0510"><time>05:10</time><span>Red-eye</span></a></li>
+      </ol>
+    </div>
+    <div class="night-scenes">
+      <p class="sample-note">Sample content.</p>
+      <article class="scene scene-row" id="scene-2130" data-t="21:30">
+        <div>
+          <p class="eyebrow">21:30</p>
+          <h2>The late-night deck</h2>
+          <p>The storyline is right. The slides are not. So you start again — or you open a version someone already finished.</p>
+        </div>
+        <figure class="snip" data-snip="slides">
+          <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Steerco pack · v3.2</span></div>
+          <div class="snip-body snip-slides">
+            <div class="slide"><span>01</span><b>Context</b></div>
+            <div class="slide is-live"><span>02</span><b>The decision</b></div>
+            <div class="slide"><span>03</span><b>Options</b></div>
+            <div class="slide"><span>04</span><b>Ask</b></div>
+          </div>
+        </figure>
+      </article>
+      <article class="scene scene-row" id="scene-2345" data-t="23:45">
+        <div>
+          <p class="eyebrow">23:45</p>
+          <h2>The night before the steerco</h2>
+          <p>Everyone wants the decision on page one. You find it at midnight.</p>
+        </div>
+        <figure class="snip" data-snip="checks">
+          <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Before you send</span></div>
+          <ul class="snip-body snip-checks">
+            <li><i></i> Decision on page one</li>
+            <li><i></i> Status in the appendix</li>
+            <li><i></i> One ask, one owner</li>
+            <li><i></i> Numbers tie to the model</li>
+          </ul>
+        </figure>
+      </article>
+      <article class="scene scene-row" id="scene-0200" data-t="02:00">
+        <div>
+          <p class="eyebrow">02:00</p>
+          <h2>The model check</h2>
+          <p>Do the numbers tie? You check them once more, for the team.</p>
+        </div>
+        <figure class="snip" data-snip="grid">
+          <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Model check</span></div>
+          <div class="snip-body snip-grid" data-cells="24"></div>
+        </figure>
+      </article>
+      <article class="scene scene-row" id="scene-0510" data-t="05:10">
+        <div>
+          <p class="eyebrow">05:10</p>
+          <h2>The red-eye</h2>
+          <p>You read the brief before landing. There is no one to ask at 30,000 feet.</p>
+        </div>
+        <figure class="snip" data-snip="brief">
+          <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Client brief · red-eye</span></div>
+          <div class="snip-body snip-brief">
+            <p class="type-line">Scope: three options for the Monday steerco.</p>
+            <p class="type-line d2">Constraint: no client names in the pack.</p>
+            <p class="type-line d3">Need: a one-page ask, already reviewed.</p>
+          </div>
+        </figure>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block lp-block" id="struggle">
+  <div class="wrap split-copy">
+    <div>
+      <p class="eyebrow">The struggle</p>
+      <h2>Too often, we start from a blank page.</h2>
+      <p>The template you need is on someone's laptop. The model that worked last year is in a folder nobody can find. So every night, someone rebuilds what someone else already built.</p>
+      <p class="sample-note">Sample content.</p>
+    </div>
+    <figure class="snip" data-snip="blank">
+      <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Untitled deck</span></div>
+      <div class="snip-body snip-blank">
+        <span class="ghost"></span><span class="ghost"></span><span class="ghost"></span>
+        <span class="found">Steerco pack · found on the desk</span>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="block lp-block" id="turn">
+  <div class="wrap split-copy">
+    <div>
+      <p class="eyebrow">The turn</p>
+      <h2>Somewhere, another consultant solved this last night.</h2>
+      <p>A cleaner storyline. A model that ties. The work exists. It only needs a place to be shared — and improved.</p>
+      <p class="sample-note">Sample content.</p>
+    </div>
+    <figure class="snip snip-lg" data-snip="diff">
+      <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Improve · Steerco pack</span></div>
+      <div class="snip-body snip-diff">
+        <ol class="ver-list">
+          <li>v3.1 Purpose note</li>
+          <li class="on">v3.2 Decision first</li>
+          <li>v3.3 (your adapt)</li>
+        </ol>
+        <pre class="diff"><span class="rm">- Status, then risks, then the ask</span><span class="add">+ The ask on page one. Status in the appendix.</span></pre>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="block lp-block" id="glory">
+  <div class="wrap split-copy">
+    <div>
+      <p class="eyebrow">The glory</p>
+      <h2>And then the morning comes.</h2>
+      <p>The steerco lands. The partner nods. Nobody sees the night behind it, except the people who have lived it. That is what we share — and thank.</p>
+      <p class="sample-note">Sample content.</p>
+    </div>
+    <figure class="snip" data-snip="lantern">
+      <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Light a lantern</span></div>
+      <div class="snip-body snip-lantern">
+        <div class="tk-row">
+          <div>
+            <p class="tk-title">Steerco pack</p>
+            <p class="small muted">Shared by Alex (example)</p>
+          </div>
+          <span class="lantern-btn"><span class="flame"></span> Thanks</span>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="block lp-block" id="together">
   <div class="wrap">
-    <ul class="strip" aria-label="What you will find">
-      <li><span class="n">01 · TOOLKITS</span>Versioned, reusable models, decks and checklists</li>
-      <li><span class="n">02 · INSIGHTS</span>Short methods written by practitioners</li>
-      <li><span class="n">03 · MIDNIGHT LIBRARY</span>Playbooks, papers and reports</li>
-      <li><span class="n">04 · COMMUNITY</span>Discussions, improvements and lanterns</li>
+    <p class="eyebrow">Together</p>
+    <h2>What one of us learns at night, all of us can use by morning.</h2>
+    <p>Share what saved your evening, improve what saved someone else's, and light a lantern for the ones that helped.</p>
+    <p class="sample-note">Sample content. Names below are examples.</p>
+    <div class="snip-grid-2">
+      <figure class="snip" data-snip="chat">
+        <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Desk chat</span></div>
+        <div class="snip-body snip-chat">
+          <p class="bubble in"><b>Alex (example)</b> Anyone got a one-page steerco a tired partner will actually read?</p>
+          <p class="bubble out"><b>Sam (example)</b> Decision first. Status in the appendix. On the desk.</p>
+        </div>
+      </figure>
+      <figure class="snip" data-snip="profile">
+        <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Consultant profile</span></div>
+        <div class="snip-body snip-profile">
+          <div class="person"><span class="av" aria-hidden="true">J</span><div><strong>Jordan</strong><div class="small muted">Strategy consultant (example)</div></div></div>
+          <ul class="feed">
+            <li>Shared Steerco pack</li>
+            <li>Improved PMO tracker</li>
+            <li>Lit a lantern for a brief checklist</li>
+          </ul>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="block lp-block" id="free">
+  <div class="wrap">
+    <p class="eyebrow">Free, start to end</p>
+    <h2>No paywall. No trial. No “contact sales”.</h2>
+    <p>Every toolkit, insight, playbook and agent on Night Desk is free to use, adapt and share. It will stay that way.</p>
+    <ul class="ticks">
+      <li>Download</li>
+      <li>Adapt</li>
+      <li>Share</li>
+      <li>Improve</li>
+      <li>Build</li>
     </ul>
   </div>
 </section>
 
-<section class="block">
-  <div class="wrap">
-    <div class="head-row"><div><p class="eyebrow"><span class="n">01</span> Tonight's toolkits</p><h2>Most-lit toolkits this month.</h2><p>Adapt one, make it your own, and contribute the improvement back.</p></div><a class="link" href="toolkits.html">All toolkits →</a></div>
-    <div class="grid g3" id="featured"></div>
+<section class="block lp-block" id="open">
+  <div class="wrap split-copy">
+    <div>
+      <p class="eyebrow">Open source</p>
+      <h2>Open the code. Read the method. Make it better.</h2>
+      <p>The site, the templates and the agents are built in the open. Write a template, fix a formula, design a page, or build an agent.</p>
+      <p class="small">The site code is on GitHub under the MIT licence.</p>
+      <p class="sample-note">Sample commit list.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/darkknight03690-ship-it/darknight-hub" rel="noopener">View on GitHub</a>
+        <a class="btn ghost" href="about.html#contribute">See contribution guidelines</a>
+      </div>
+    </div>
+    <figure class="snip" data-snip="commits">
+      <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>darknight-hub</span></div>
+      <ul class="snip-body snip-commits">
+        <li><span class="sha">docs</span><span>Add a contribution note</span></li>
+        <li><span class="sha">copy</span><span>Tighten public landing copy</span></li>
+        <li><span class="sha">feat</span><span>Landing-page companion</span></li>
+      </ul>
+    </figure>
   </div>
 </section>
 
-<section class="block">
+<section class="block lp-block" id="desk">
   <div class="wrap">
-    <div class="head-row"><div><p class="eyebrow"><span class="n">02</span> From the night desk</p><h2>Latest insights.</h2></div><a class="link" href="insights.html">All insights →</a></div>
-    <div class="grid g3" id="latest-insights"></div>
+    <p class="eyebrow">On the desk tonight</p>
+    <h2>Start from a proven version.</h2>
+    <p class="sample-note">Sample content from the public library. Browse all opens the full page.</p>
+    <div class="desk-snips">
+      <a class="snip snip-link" href="toolkits.html" data-snip="tile">
+        <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Toolkits</span></div>
+        <div class="snip-body snip-files">
+          <p class="tk-title">Steerco pack</p>
+          <ul>
+            <li><span class="file">Steerco pack template</span><span class="ver">v3.2</span></li>
+            <li><span class="file">Decision log</span><span class="ver">v3.2</span></li>
+            <li><span class="file">Pre-read checklist</span><span class="ver">v3.2</span></li>
+          </ul>
+          <span class="link">Browse all →</span>
+        </div>
+      </a>
+      <a class="snip snip-link" href="insights.html" data-snip="tile">
+        <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Insights</span></div>
+        <div class="snip-body snip-insight">
+          <p class="tk-title">The night before the steerco</p>
+          <p class="small muted">7 min read · Sana Holt (example)</p>
+          <p>Most steerco packs fail at 11 pm, not at 9 am.</p>
+          <span class="link">Browse all →</span>
+        </div>
+      </a>
+      <a class="snip snip-link" href="library.html" data-snip="tile">
+        <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Midnight Library</span></div>
+        <div class="snip-body snip-lib">
+          <p class="small muted">Playbook</p>
+          <p class="tk-title">The Steerco Playbook</p>
+          <p class="small muted">Sana Holt (example) · 34 pages</p>
+          <span class="link">Browse all →</span>
+        </div>
+      </a>
+    </div>
+    <figure class="snip snip-agent" data-snip="agent">
+      <div class="snip-bar"><span class="snip-dots"><i></i><i></i><i></i></span><span>Night Shift agent</span></div>
+      <div class="snip-body snip-agent-body">
+        <p class="bubble in"><b>You</b> Draft the decision slide from tonight’s checklist.</p>
+        <p class="bubble out"><b>Night Shift</b> Decision on page one. One owner. Numbers tied to the model. Status in the appendix.</p>
+        <p class="cite">Cited: Steerco pack v3.2 · sample</p>
+      </div>
+      <p class="snip-foot"><span class="sample-note">Not live yet.</span> <a class="link" href="docs.html#agents">Read the docs note →</a></p>
+    </figure>
   </div>
 </section>
 
-<section class="block">
+<section class="block lp-block" id="e2e">
   <div class="wrap">
-    <div class="head-row"><div><p class="eyebrow"><span class="n">03</span> Midnight Library</p><h2>Playbooks, papers and reports.</h2></div><a class="link" href="library.html">Open the library →</a></div>
-    <div class="grid g3" id="home-pubs"></div>
+    <p class="eyebrow">End to end</p>
+    <h2>From the first blank slide to the final steerco.</h2>
+    <p>Plan, structure, model, write, review, present. Every stage has a starting point built by someone who has done it.</p>
+    <ol class="flow">
+      <li>Plan</li>
+      <li>Structure</li>
+      <li>Model</li>
+      <li>Write</li>
+      <li>Review</li>
+      <li>Present</li>
+    </ol>
   </div>
 </section>
 
-<section class="block">
+<section class="block lp-block lp-final" id="join">
   <div class="wrap">
-    <div class="head-row"><div><p class="eyebrow"><span class="n">04</span> Lantern bearers</p><h2>Top contributors.</h2><p>Ranked by lanterns received from other members (example values).</p></div><a class="link" href="community.html">Community →</a></div>
-    <div class="grid g4" id="top-contributors"></div>
-  </div>
-</section>
-
-<section class="block">
-  <div class="wrap">
-    <div class="head-row"><div><p class="eyebrow"><span class="n">05</span> Still awake</p><h2>Community discussions.</h2></div><a class="link" href="community.html">All discussions →</a></div>
-    <div id="home-discussions"></div>
-  </div>
-</section>
-
-<section class="block" id="join">
-  <div class="wrap">
+    <h2>Your best work was built at night. <em class="accent">Let it light someone else's.</em></h2>
+    <p>Join the desk. Share a toolkit, improve one, or help build the platform. It is free, and the code is on GitHub.</p>
     <div class="join">
-      <div><p class="eyebrow kicker">Join the desk</p><h2>Your best work was built at night. <span class="accent">Let it help someone else.</span></h2><p>Share an anonymised toolkit, improve someone else's, and light a lantern for the ones that saved your evening.</p></div>
       <form onsubmit="return false" aria-label="Join (example, not connected)">
         <label class="sr" for="join-email">Work email</label>
         <input id="join-email" type="email" placeholder="you@example.com" autocomplete="email">
-        <button class="btn" type="button" data-demo>Request an invite</button>
-        <p class="note" style="width:100%">Example prototype: sign-up is not connected.</p>
+        <button class="btn" type="button" data-demo>Join the desk</button>
       </form>
+      <a class="btn ghost" href="about.html#contribute">Contribute</a>
+      <p class="note" style="width:100%">Sign-up is not connected yet. Code is on <a class="link" href="https://github.com/darkknight03690-ship-it/darknight-hub" rel="noopener">GitHub</a> under the MIT licence.</p>
     </div>
   </div>
 </section>
-<p id="demo-note" class="wrap note" tabindex="-1" role="status" hidden>Example prototype: this action is not connected yet.</p>
+<p id="demo-note" class="wrap note" tabindex="-1" role="status" hidden>This action is not connected yet.</p>
 </main>
 <footer class="foot">
   <div class="wrap">
     <div class="foot-grid">
       <div>
         <a class="brand" href="index.html"><span class="tile"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25.8" r="14.4" fill="#53C87A"/><circle cx="13.6" cy="27.6" r="12.4" fill="#53C87A"/><circle cx="34.2" cy="24.6" r="12.2" fill="#53C87A"/><circle cx="17.6" cy="17.8" r="10.4" fill="#53C87A"/><circle cx="29.4" cy="16.8" r="10.8" fill="#53C87A"/><circle cx="24.4" cy="33.4" r="11" fill="#53C87A"/><circle cx="12.2" cy="21.6" r="8.6" fill="#53C87A"/><circle cx="36.2" cy="19.6" r="8.4" fill="#53C87A"/><circle cx="32.2" cy="31.6" r="9" fill="#53C87A"/><g transform="rotate(-15 29.2 18.2)"><rect x="22.6" y="12.4" width="5" height="11.6" rx="2.5" fill="#171717"/><rect x="31.4" y="12.4" width="5" height="11.6" rx="2.5" fill="#171717"/></g></svg></span><span class="brand-name">Night Desk</span></a>
-        <p class="small" style="margin-top:14px">A community library for management consultants. The work that happens after dark, shared so the next person starts from a proven version.</p>
+        <p class="small" style="margin-top:14px">A community library for management consultants. For the consultants, by the consultants.</p>
       </div>
-      <div><h4>Library</h4><ul><li><a href="toolkits.html">Toolkits</a></li><li><a href="library.html">Midnight Library</a></li><li><a href="insights.html">Insights</a></li></ul></div>
-      <div><h4>Community</h4><ul><li><a href="community.html">Discussions</a></li><li><a href="contributor.html?id=lena-marsh">Example profile</a></li><li><a href="index.html#join">Join</a></li></ul></div>
-      <div><h4>Guidelines</h4><ul><li><a href="about.html">How it works</a></li><li><a href="about.html#contribute">Contribution guidelines</a></li><li><a href="about.html#governance">Governance</a></li></ul></div>
+      <div><p class="foot-label">Library</p><ul><li><a href="toolkits.html">Toolkits</a></li><li><a href="library.html">Midnight Library</a></li><li><a href="insights.html">Insights</a></li></ul></div>
+      <div><p class="foot-label">Community</p><ul><li><a href="community.html">Discussions</a></li><li><a href="contributor.html?id=lena-marsh">Example profile</a></li><li><a href="index.html#join">Join</a></li></ul></div>
+      <div><p class="foot-label">Guidelines</p><ul><li><a href="about.html">How it works</a></li><li><a href="about.html#contribute">Contribution guidelines</a></li><li><a href="about.html#governance">Governance</a></li></ul></div>
+      <div><p class="foot-label">Resources</p><ul><li><a href="docs.html">Documentation</a></li><li><a href="developers.html">Open source</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="status.html">Status</a></li></ul></div>
+      <div><p class="foot-label">Company</p><ul><li><a href="about.html">About Night Desk</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     </div>
-    <div class="legal"><span>Night Desk · a Dark Night project · darknight.online</span><span>Prototype with example content. No client-confidential material.</span></div>
+    <div class="legal">
+      <div class="legal-meta">
+        <div>Night Desk · a Dark Night project · darknight.online</div>
+        <div>No client-confidential material.</div>
+      </div>
+      <nav class="legal-links" aria-label="Legal">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="cookies.html">Cookies</a>
+        <a href="community-guidelines.html">Community guidelines</a>
+        <a href="acceptable-use.html">Acceptable use</a>
+      </nav>
+    </div>
   </div>
 </footer>
+<div class="dock"><a class="btn" href="#join">Join the desk</a></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="mascot.js"></script>
+<script src="motion.js"></script>
+<script src="land.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Night Desk prototype — renders pages from data.js (example data only). Vanilla JS, no build step. */
+/* Night Desk — renders pages from data.js (example data only). Vanilla JS, no build step. */
 (function () {
   "use strict";
   var D = window.ND;
@@ -22,7 +22,7 @@
   function toolkitCard(t) {
     var a = person(t.author);
     return '<article class="card">' +
-      '<div class="tags"><span class="tag">' + esc(t.practice) + '</span><span class="tag dim">' + esc(t.format) + '</span><span class="tag dim">' + esc(t.sector) + "</span></div>" +
+      '<div class="tags"><span class="tag">' + esc(t.practice) + '</span><span class="tag dim">' + esc(t.format) + '</span><span class="tag dim">Example</span></div>' +
       '<h3><a href="toolkit.html?id=' + esc(t.id) + '">' + esc(t.title) + "</a></h3>" +
       "<p>" + esc(t.summary) + "</p>" +
       '<p class="small muted">By <a class="link" href="contributor.html?id=' + esc(a.id) + '">' + esc(a.name) + "</a></p>" +
@@ -31,13 +31,13 @@
   }
   function insightCard(i) {
     var a = person(i.author);
-    return '<article class="card"><div class="tags"><span class="tag">' + esc(i.tag) + '</span><span class="tag dim">' + esc(i.read) + " read</span></div>" +
+    return '<article class="card"><div class="tags"><span class="tag">' + esc(i.tag) + '</span><span class="tag dim">' + esc(i.read) + ' read</span><span class="tag dim">Example</span></div>' +
       '<h3><a href="article.html?id=' + esc(i.id) + '">' + esc(i.title) + "</a></h3><p>" + esc(i.excerpt) + "</p>" +
       '<div class="foot-row"><span>' + esc(a.name) + "</span><span>" + fmtDate(i.date) + "</span></div></article>";
   }
   function pubCard(p) {
     var a = person(p.author);
-    return '<article class="card"><div class="tags"><span class="tag">' + esc(p.type) + '</span><span class="tag dim">' + esc(p.pages) + " pages</span></div>" +
+    return '<article class="card"><div class="tags"><span class="tag">' + esc(p.type) + '</span><span class="tag dim">' + esc(p.pages) + ' pages</span><span class="tag dim">Example</span></div>' +
       "<h3>" + esc(p.title) + "</h3><p>" + esc(p.summary) + "</p>" +
       '<div class="foot-row"><span>By <a class="link" href="contributor.html?id=' + esc(a.id) + '">' + esc(a.name) + "</a></span><span>" + esc(p.year) + "</span>" +
       '<a class="link" href="#" aria-disabled="true" data-demo>Read (example)</a></div></article>';
@@ -50,20 +50,32 @@
     }).join("") + "</ul>";
   }
   function contributorCard(c, rank) {
-    return '<article class="card"><div class="person"><span class="av" aria-hidden="true">' + esc(c.initials) + "</span><div>" +
-      '<a href="contributor.html?id=' + esc(c.id) + '">' + esc(c.name) + '</a><div class="small muted">' + esc(c.role) + "</div></div></div>" +
-      '<div class="foot-row" style="margin-top:16px"><span>#' + rank + "</span>" + stat("lantern", c.lanterns, "lanterns") + "<span>" + c.contributions + " contributions</span></div></article>";
+    return '<article class="card"><div class="tags"><span class="tag dim">Example</span></div><div class="person"><span class="av" aria-hidden="true">' + esc(c.initials) + "</span><div>" +
+      '<a href="contributor.html?id=' + esc(c.id) + '">' + esc(c.name) + '</a><div class="small muted">' + esc(c.role) + " (example)</div></div></div>" +
+      '<div class="foot-row" style="margin-top:16px"><span>#' + rank + "</span>" + stat("lantern", c.lanterns, "lanterns") + "<span>" + c.contributions + " contributions (example)</span></div></article>";
   }
   var sortByLanterns = function (a, b) { return b.lanterns - a.lanterns; };
 
   /* ---------- pages ---------- */
   var pages = {
     home: function () {
-      $("#featured").innerHTML = D.toolkits.slice().sort(sortByLanterns).slice(0, 6).map(toolkitCard).join("");
-      $("#latest-insights").innerHTML = D.insights.slice(0, 3).map(insightCard).join("");
-      $("#home-pubs").innerHTML = D.publications.slice(0, 3).map(pubCard).join("");
-      $("#top-contributors").innerHTML = D.contributors.slice().sort(sortByLanterns).slice(0, 4).map(function (c, i) { return contributorCard(c, i + 1); }).join("");
-      $("#home-discussions").innerHTML = discussionRows(D.discussions.slice(0, 4));
+      var pick = function (ids) {
+        return ids.map(function (id) { return byId(D.toolkits, id); }).filter(Boolean);
+      };
+      var featured = $("#featured");
+      if (featured) featured.innerHTML = pick(["steerco-pack", "pmo-tracker", "board-paper-check"]).map(toolkitCard).join("");
+      var ia = $("#ia-grc");
+      if (ia) ia.innerHTML = D.toolkits.filter(function (t) {
+        return t.practice === "Internal Audit" || t.practice === "GRC";
+      }).slice(0, 3).map(toolkitCard).join("");
+      var insights = $("#latest-insights");
+      if (insights) insights.innerHTML = D.insights.slice(0, 3).map(insightCard).join("");
+      var pubs = $("#home-pubs");
+      if (pubs) pubs.innerHTML = D.publications.slice(0, 3).map(pubCard).join("");
+      var people = $("#top-contributors");
+      if (people) people.innerHTML = D.contributors.slice().sort(sortByLanterns).slice(0, 4).map(function (c, i) { return contributorCard(c, i + 1); }).join("");
+      var talks = $("#home-discussions");
+      if (talks) talks.innerHTML = discussionRows(D.discussions.slice(0, 4));
     },
 
     toolkits: function () {
@@ -132,7 +144,7 @@
       $("#ar-title").textContent = i.title;
       $("#ar-meta").innerHTML = 'By <a class="link" href="contributor.html?id=' + esc(a.id) + '">' + esc(a.name) + "</a> · " + fmtDate(i.date) + " · " + esc(i.read) + " read";
       var body = i.body ? i.body.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") :
-        '<p class="lead">' + esc(i.excerpt) + '</p><p class="muted">Example prototype: only the featured article has full text. <a class="link" href="article.html?id=night-before-steerco">Read the featured article</a>.</p>';
+        '<p class="lead">' + esc(i.excerpt) + '</p><p class="muted">Only the featured article has full text. <a class="link" href="article.html?id=night-before-steerco">Read the featured article</a>.</p>';
       if (i.checklist) body += '<h2 style="font-size:24px;margin-top:32px">Before you close the laptop</h2><ul class="checklist">' + i.checklist.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
       $("#ar-body").innerHTML = body;
       $("#ar-more").innerHTML = D.insights.filter(function (x) { return x.id !== i.id; }).slice(0, 3).map(insightCard).join("");
