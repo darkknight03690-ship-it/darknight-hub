@@ -10,7 +10,7 @@ Writes, next to the repository favicon.svg:
 
 No paid dependencies. Prefers the free packages cairosvg and Pillow if
 they are installed (`pip install cairosvg pillow`). Falls back to
-headless Chrome or Chromium. Re-run after the moon mark changes so
+headless Chrome or Chromium. Re-run after the mascot mark changes so
 PR #19 can regenerate the same filenames from the new SVG.
 """
 from __future__ import annotations
@@ -146,8 +146,8 @@ def og_cairo(svg: bytes) -> bytes:
     from io import BytesIO
 
     canvas = Image.new("RGB", OG_SIZE, "#0E0E0E")
-    moon = Image.open(BytesIO(mark)).convert("RGBA")
-    canvas.paste(moon, (220, (OG_SIZE[1] - 280) // 2), moon)
+    tile = Image.open(BytesIO(mark)).convert("RGBA")
+    canvas.paste(tile, (220, (OG_SIZE[1] - 280) // 2), tile)
     draw = ImageDraw.Draw(canvas)
     try:
         title_font = ImageFont.truetype("DejaVuSans-Bold.ttf", 72)

@@ -1,4 +1,4 @@
-/* Night Desk moon mascot — header mark, no tile chrome. */
+/* Night Desk bat mascot — header mark, no tile chrome. */
 .nd-mascot{
   pointer-events:none;
   user-select:none;
@@ -17,6 +17,10 @@
 .nd-mascot-eyes-happy{
   transform-box:fill-box;
   transform-origin:center;
+}
+.nd-mascot-wing-l,
+.nd-mascot-wing-r{
+  transform-box:fill-box;
 }
 .nd-mascot--brand{
   width:36px;

@@ -1,4 +1,4 @@
-/* Night Desk moon mascot — header mark, pointer tracking, reactions. Vanilla JS. */
+/* Night Desk bat mascot — header mark, pointer tracking, reactions. Vanilla JS. */
 (function () {
   "use strict";
 
@@ -7,35 +7,46 @@
   var REACTIONS = ["happy", "heart", "sparkle"];
   var REACT_MS = { happy: 720, heart: 820, sparkle: 680 };
   var IDLE_KINDS = ["look", "tilt", "yawn"];
-  var ORIGIN_X = 20;
-  var ORIGIN_Y = 24;
+  var ORIGIN_X = 24;
+  var ORIGIN_Y = 27;
 
   class NightDeskMascot {
     static bodyMarkup() {
       return (
-        '<path fill="' + FILL + '" d="M29.34 8.22 A17.4 17.4 0 1 0 32.92 37.55 A14.8 14.8 0 0 1 29.34 8.22 Z"/>' +
-        '<path fill="' + FILL + '" d="M38 11.2 L38.85 14.4 L42.2 15.2 L38.85 16 L38 19.2 L37.15 16 L33.8 15.2 L37.15 14.4 Z"/>' +
+        '<g class="nd-mascot-wing-l">' +
+          '<path fill="' + FILL + '" d="M14 27 C8.5 24.5, 4.2 26, 4 29.4 C3.8 31.6, 6.4 33, 9.4 31.2 C7.6 34.4, 8.8 38, 13.4 35.2 C15.6 32.4, 16 29.2, 14 27 Z"/>' +
+        "</g>" +
+        '<g class="nd-mascot-wing-r">' +
+          '<path fill="' + FILL + '" d="M34 27 C39.5 24.5, 43.8 26, 44 29.4 C44.2 31.6, 41.6 33, 38.6 31.2 C40.4 34.4, 39.2 38, 34.6 35.2 C32.4 32.4, 32 29.2, 34 27 Z"/>' +
+        "</g>" +
+        '<path fill="' + FILL + '" d="M15.2 16.6 Q14.4 6.2 21.6 13.2 Q18.4 17 15.2 16.6 Z"/>' +
+        '<path fill="' + FILL + '" d="M32.8 16.6 Q33.6 6.2 26.4 13.2 Q29.6 17 32.8 16.6 Z"/>' +
+        '<ellipse cx="24" cy="27.2" rx="13.6" ry="13.2" fill="' + FILL + '"/>' +
+        '<ellipse cx="13.8" cy="30.6" rx="2.3" ry="1.25" fill="#FF8AA8" opacity="0.7"/>' +
+        '<ellipse cx="34.2" cy="30.6" rx="2.3" ry="1.25" fill="#FF8AA8" opacity="0.7"/>' +
         '<g class="nd-mascot-eye-track">' +
           '<g class="nd-mascot-eye-blink">' +
-            '<circle class="nd-mascot-eye" cx="12.6" cy="21" r="2.15" fill="' + EYE + '"/>' +
-            '<circle class="nd-mascot-eye" cx="17.4" cy="20.4" r="2.15" fill="' + EYE + '"/>' +
+            '<circle class="nd-mascot-eye" cx="18.4" cy="25.6" r="4.4" fill="' + EYE + '"/>' +
+            '<circle class="nd-mascot-eye" cx="29.6" cy="25.6" r="4.4" fill="' + EYE + '"/>' +
+            '<circle cx="20.2" cy="23.9" r="1.35" fill="#F4F4F4"/>' +
+            '<circle cx="31.4" cy="23.9" r="1.35" fill="#F4F4F4"/>' +
           "</g>" +
-          '<path class="nd-mascot-smile" d="M13 25.2 Q15.5 27.8 18.4 24.8" fill="none" stroke="' + EYE + '" stroke-width="1.7" stroke-linecap="round"/>' +
+          '<path class="nd-mascot-smile" d="M21.6 31.2 Q24 33.4 26.4 31.2" fill="none" stroke="' + EYE + '" stroke-width="1.55" stroke-linecap="round"/>' +
           '<g class="nd-mascot-eyes-happy" opacity="0">' +
-            '<path d="M11.05 21.7 Q12.6 19.3 14.15 21.7" fill="none" stroke="' + EYE + '" stroke-width="1.7" stroke-linecap="round"/>' +
-            '<path d="M15.85 21.1 Q17.4 18.7 18.95 21.1" fill="none" stroke="' + EYE + '" stroke-width="1.7" stroke-linecap="round"/>' +
+            '<path d="M14.6 26.4 Q18.4 22.4 22.2 26.4" fill="none" stroke="' + EYE + '" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M25.8 26.4 Q29.6 22.4 33.4 26.4" fill="none" stroke="' + EYE + '" stroke-width="2.2" stroke-linecap="round"/>' +
           "</g>" +
         "</g>" +
         '<g class="nd-mascot-heart" opacity="0">' +
-          '<path d="M40.4 4.8 C40.4 3.2 41.8 2.2 43 3.4 C44.2 2.2 45.6 3.2 45.6 4.8 C45.6 7.8 43 10.2 43 10.2 C43 10.2 40.4 7.8 40.4 4.8Z" fill="#FF6B8A"/>' +
+          '<path d="M36.6 6.2 C36.6 4.6 38 3.6 39.2 4.8 C40.4 3.6 41.8 4.6 41.8 6.2 C41.8 9.2 39.2 11.6 39.2 11.6 C39.2 11.6 36.6 9.2 36.6 6.2Z" fill="#FF6B8A"/>' +
         "</g>" +
         '<g class="nd-mascot-sparkle" opacity="0">' +
-          '<path d="M6.4 9.2 L7.35 12.25 L10.4 13.2 L7.35 14.15 L6.4 17.2 L5.45 14.15 L2.4 13.2 L5.45 12.25Z" fill="#FFF6A3"/>' +
-          '<path d="M41.2 22.4 L41.8 24.3 L43.7 24.9 L41.8 25.5 L41.2 27.4 L40.6 25.5 L38.7 24.9 L40.6 24.3Z" fill="#FFF6A3"/>' +
+          '<path d="M6.2 10.4 L7.15 13.45 L10.2 14.4 L7.15 15.35 L6.2 18.4 L5.25 15.35 L2.2 14.4 L5.25 13.45Z" fill="#FFF6A3"/>' +
+          '<path d="M40.8 16.2 L41.4 18.1 L43.3 18.7 L41.4 19.3 L40.8 21.2 L40.2 19.3 L38.3 18.7 L40.2 18.1Z" fill="#FFF6A3"/>' +
         "</g>" +
         '<g class="nd-mascot-sleepy" opacity="0">' +
-          '<path d="M11.05 21.3 Q12.6 23.5 14.15 21.3" fill="none" stroke="' + EYE + '" stroke-width="1.7" stroke-linecap="round"/>' +
-          '<path d="M15.85 20.7 Q17.4 22.9 18.95 20.7" fill="none" stroke="' + EYE + '" stroke-width="1.7" stroke-linecap="round"/>' +
+          '<path d="M14.6 26 Q18.4 29.2 22.2 26" fill="none" stroke="' + EYE + '" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<path d="M25.8 26 Q29.6 29.2 33.4 26" fill="none" stroke="' + EYE + '" stroke-width="2.2" stroke-linecap="round"/>' +
         "</g>"
       );
     }
@@ -343,6 +354,18 @@
       if (state.smile) {
         state.smile.setAttribute("opacity", (state.sleepy || 0) > 0.45 ? "0" : "1");
       }
+      var flap = 0;
+      if (!state.reduced && state.reactKind && now < state.reactUntil) {
+        var flapDur = REACT_MS[state.reactKind] || 700;
+        var flapT = Math.max(0, Math.min(1, (now - state.reactAt) / flapDur));
+        flap = Math.sin(flapT * Math.PI * 4) * 16;
+      }
+      if (state.wingL) {
+        state.wingL.setAttribute("transform", "rotate(" + (-flap).toFixed(2) + " 14 28)");
+      }
+      if (state.wingR) {
+        state.wingR.setAttribute("transform", "rotate(" + flap.toFixed(2) + " 34 28)");
+      }
       if (state.sleepyEl) {
         var sleep = state.sleepy || 0;
         state.sleepyEl.setAttribute("opacity", sleep.toFixed(3));
@@ -370,6 +393,8 @@
         eyeTrack: host.querySelector(".nd-mascot-eye-track"),
         eyeBlink: host.querySelector(".nd-mascot-eye-blink"),
         smile: host.querySelector(".nd-mascot-smile"),
+        wingL: host.querySelector(".nd-mascot-wing-l"),
+        wingR: host.querySelector(".nd-mascot-wing-r"),
         eyesHappy: host.querySelector(".nd-mascot-eyes-happy"),
         heart: host.querySelector(".nd-mascot-heart"),
         sparkle: host.querySelector(".nd-mascot-sparkle"),
