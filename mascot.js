@@ -1,39 +1,37 @@
-/* Night Desk cloud-blob mascot — header mark, pointer tracking, reactions. Vanilla JS. */
+/* Night Desk chubby mascot — header mark, pointer tracking, reactions. Vanilla JS. */
 (function () {
   "use strict";
 
   var FILL = "#53C87A";
   var EYE = "#171717";
+  var SLIT = "#F4F4F4";
   var REACTIONS = ["happy", "heart", "sparkle"];
   var REACT_MS = { happy: 720, heart: 820, sparkle: 680 };
   var IDLE_KINDS = ["look", "tilt", "yawn"];
+  var ORIGIN_X = 24;
+  var ORIGIN_Y = 27;
 
   class NightDeskMascot {
     static bodyMarkup() {
       return (
-        '<circle cx="24" cy="25.8" r="14.4" fill="' + FILL + '"/>' +
-        '<circle cx="13.6" cy="27.6" r="12.4" fill="' + FILL + '"/>' +
-        '<circle cx="34.2" cy="24.6" r="12.2" fill="' + FILL + '"/>' +
-        '<circle cx="17.6" cy="17.8" r="10.4" fill="' + FILL + '"/>' +
-        '<circle cx="29.4" cy="16.8" r="10.8" fill="' + FILL + '"/>' +
-        '<circle cx="24.4" cy="33.4" r="11" fill="' + FILL + '"/>' +
-        '<circle cx="12.2" cy="21.6" r="8.6" fill="' + FILL + '"/>' +
-        '<circle cx="36.2" cy="19.6" r="8.4" fill="' + FILL + '"/>' +
-        '<circle cx="32.2" cy="31.6" r="9" fill="' + FILL + '"/>' +
+        '<path fill="' + FILL + '" d="M14.8 14.6 C13.4 7.4 21.6 8.0 19.8 14.8 Q16.8 15.2 14.8 14.6 Z"/>' +
+        '<path fill="' + FILL + '" d="M33.2 14.6 C34.6 7.4 26.4 8.0 28.2 14.8 Q31.2 15.2 33.2 14.6 Z"/>' +
+        '<path fill="' + FILL + '" d="M24 10.2 C35.6 10.2 43.0 16.8 43.4 27.4 C43.8 33.6 41.6 34.8 41.0 37.0 C38.2 43.2 31.4 44.8 24 44.8 C16.6 44.8 9.8 43.2 7.0 37.0 C6.4 34.8 4.2 33.6 4.6 27.4 C5.0 16.8 12.4 10.2 24 10.2 Z"/>' +
+        '<path fill="' + FILL + '" d="M23.4 12.0 C23.0 6.0 26.2 5.2 27.0 8.4 C26.0 7.2 24.6 8.0 24.6 12.4 Z"/>' +
+        '<rect x="11.8" y="21.2" width="24.4" height="5.2" rx="2.6" fill="' + EYE + '"/>' +
+        '<ellipse cx="19.4" cy="23.7" rx="4.2" ry="3.35" fill="' + EYE + '"/>' +
+        '<ellipse cx="30.2" cy="23.7" rx="4.2" ry="3.35" fill="' + EYE + '"/>' +
         '<g class="nd-mascot-eye-track">' +
-          '<g transform="rotate(-15 29.2 18.2)">' +
-            '<path fill="' + EYE + '" d="M18.6 18.2 C18.8 11.5 22.4 9.5 25.5 9.5 L27.3 9.5 L29.2 6.6 L31.1 9.5 L33.1 9.5 C36.2 9.5 39.6 11.5 39.8 18.2 C39.6 25.0 36.2 26.6 33.1 26.6 L25.5 26.6 C22.4 26.6 18.8 25.0 18.6 18.2 Z"/>' +
-            '<g class="nd-mascot-eye-blink">' +
-              '<rect class="nd-mascot-eye" x="22.6" y="12.4" width="5" height="11.6" rx="2.5" fill="#F4F4F4"/>' +
-              '<rect class="nd-mascot-eye" x="31.4" y="12.4" width="5" height="11.6" rx="2.5" fill="#F4F4F4"/>' +
-            "</g>" +
-            '<g class="nd-mascot-eyes-happy" opacity="0">' +
-              '<path d="M22.6 20.6 Q25.1 14.2 27.6 20.6" fill="none" stroke="#F4F4F4" stroke-width="2.4" stroke-linecap="round"/>' +
-              '<path d="M31.4 20.6 Q33.9 14.2 36.4 20.6" fill="none" stroke="#F4F4F4" stroke-width="2.4" stroke-linecap="round"/>' +
-            "</g>" +
+          '<g class="nd-mascot-eye-blink">' +
+            '<circle class="nd-mascot-eye" cx="19.4" cy="23.05" r="1.32" fill="' + SLIT + '"/>' +
+            '<circle class="nd-mascot-eye" cx="30.2" cy="23.05" r="1.32" fill="' + SLIT + '"/>' +
+          "</g>" +
+          '<g class="nd-mascot-eyes-happy" opacity="0">' +
+            '<path d="M17.9 23.7 Q19.4 21.6 20.9 23.7" fill="none" stroke="' + SLIT + '" stroke-width="1.55" stroke-linecap="round"/>' +
+            '<path d="M28.7 23.7 Q30.2 21.6 31.7 23.7" fill="none" stroke="' + SLIT + '" stroke-width="1.55" stroke-linecap="round"/>' +
           "</g>" +
         "</g>" +
-        '<path class="nd-mascot-smile" d="M17.6 31.8 Q24.2 37.2 32.2 29.6" fill="none" stroke="' + EYE + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path class="nd-mascot-smile" d="M21.0 32.4 Q24.4 32.5 27.4 30.9" fill="none" stroke="' + EYE + '" stroke-width="2.15" stroke-linecap="round"/>' +
         '<g class="nd-mascot-heart" opacity="0">' +
           '<path d="M38.2 7.2 C38.2 5.6 39.6 4.6 40.8 5.8 C42 4.6 43.4 5.6 43.4 7.2 C43.4 10.2 40.8 12.6 40.8 12.6 C40.8 12.6 38.2 10.2 38.2 7.2Z" fill="#FF6B8A"/>' +
         "</g>" +
@@ -42,8 +40,8 @@
           '<path d="M40.6 22 L41.2 23.9 L43.1 24.5 L41.2 25.1 L40.6 27 L40 25.1 L38.1 24.5 L40 23.9Z" fill="#FFF6A3"/>' +
         "</g>" +
         '<g class="nd-mascot-sleepy" opacity="0">' +
-          '<path d="M22.6 18.4 Q25.1 21.2 27.6 18.4" fill="none" stroke="#F4F4F4" stroke-width="2.4" stroke-linecap="round"/>' +
-          '<path d="M31.4 18.4 Q33.9 21.2 36.4 18.4" fill="none" stroke="#F4F4F4" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M17.9 22.5 Q19.4 24.6 20.9 22.5" fill="none" stroke="' + SLIT + '" stroke-width="1.55" stroke-linecap="round"/>' +
+          '<path d="M28.7 22.5 Q30.2 24.6 31.7 22.5" fill="none" stroke="' + SLIT + '" stroke-width="1.55" stroke-linecap="round"/>' +
         "</g>"
       );
     }
@@ -305,8 +303,8 @@
         leanX = state.curX * 2.2;
         leanY = state.curY * 1.8;
         rot = state.curX * 10 + Math.sin(t * 16) * 3.4 * hover + state.idleTilt;
-        eyeX = (state.curX + state.idleLookX) * 4.6;
-        eyeY = (state.curY + state.idleLookY) * 4.0;
+        eyeX = (state.curX + state.idleLookX) * 1.7;
+        eyeY = (state.curY + state.idleLookY) * 1.3;
       } else {
         state.curX = 0;
         state.curY = 0;
@@ -323,16 +321,20 @@
       state.body.setAttribute(
         "transform",
         "translate(" +
-          (24 + leanX).toFixed(3) +
+          (ORIGIN_X + leanX).toFixed(3) +
           " " +
-          (25.8 + leanY + bob).toFixed(3) +
+          (ORIGIN_Y + leanY + bob).toFixed(3) +
           ") rotate(" +
           rot.toFixed(3) +
           ") scale(" +
           sx.toFixed(4) +
           " " +
           sy.toFixed(4) +
-          ") translate(-24 -25.8)"
+          ") translate(-" +
+          ORIGIN_X +
+          " -" +
+          ORIGIN_Y +
+          ")"
       );
       state.eyeTrack.setAttribute(
         "transform",
