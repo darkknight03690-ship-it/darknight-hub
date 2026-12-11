@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Rasterise favicon.svg into PNG, ICO and OG image assets.
+
+Writes, next to the repository favicon.svg:
+  favicon-32.png
+  favicon-48.png
+  favicon.ico          (16, 32 and 48 PNG-in-ICO)
+  apple-touch-icon.png (180)
+  og-image.png         (1200 x 630)
+
+No paid dependencies. Prefers the free packages cairosvg and Pillow if
+they are installed (`pip install cairosvg pillow`). Falls back to
+headless Chrome or Chromium. Re-run after the mascot mark changes so
+PR #19 can regenerate the same filenames from the new SVG.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SVG_PATH = ROOT / "favicon.svg"
+OUT = {
+    32: ROOT / "favicon-32.png",
+    48: ROOT / "favicon-48.png",
+    180: ROOT / "apple-touch-icon.png",
+}
+ICO_PATH = ROOT / "favicon.ico"
+OG_PATH = ROOT / "og-image.png"
+OG_SIZE = (1200, 630)
+
+CHROME_CANDIDATES = (
+    os.environ.get("CHROME_BIN"),
+    shutil.which("google-chrome"),
+    shutil.which("google-chrome-stable"),
+    shutil.which("chromium"),
+    shutil.which("chromium-browser"),
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/local/bin/google-chrome",
+)
+
+
+def have_cairo() -> bool:
+    try:
+        import cairosvg  # noqa: F401
+        from PIL import Image  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def chrome_bin() -> str | None:
+    for path in CHROME_CANDIDATES:
+        if path and Path(path).exists():
+            return path
+    return None
+
+
+def render_cairo(svg: bytes, size: int) -> bytes:
+    import cairosvg
+
+    return cairosvg.svg2png(bytestring=svg, output_width=size, output_height=size)
+
+
+def run_chrome(chrome: str, html: Path, png: Path, width: int, height: int) -> bytes:
+    cmd = [
+        chrome,
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        "--hide-scrollbars",
+        "--force-device-scale-factor=1",
+        f"--window-size={width},{height}",
+        "--virtual-time-budget=4000",
+        f"--screenshot={png}",
+        html.resolve().as_uri(),
+    ]
+    try:
+        subprocess.run(
+            cmd,
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=25,
+            start_new_session=True,
+        )
+    except subprocess.TimeoutExpired as err:
+        if err.popen is not None:
+            try:
+                os.killpg(err.popen.pid, 15)
+            except OSError:
+                pass
+        sys.exit("build-icons: Chrome screenshot timed out")
+    if not png.is_file() or png.stat().st_size < 32:
+        sys.exit(f"build-icons: Chrome produced no screenshot at {png}")
+    return png.read_bytes()
+
+
+def write_mark_html(dest: Path, svg_text: str, size: int) -> None:
+    dest.write_text(
+        "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+        "<style>html,body{margin:0;padding:0;background:#1C1C1C;width:%dpx;height:%dpx;overflow:hidden}"
+        "svg{display:block;width:%dpx;height:%dpx}</style></head><body>%s</body></html>"
+        % (size, size, size, size, svg_text),
+        encoding="utf-8",
+    )
+
+
+def write_og_html(dest: Path, svg_text: str) -> None:
+    dest.write_text(
+        """<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1200px;height:630px;background:#0E0E0E;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;gap:48px;
+       font-family:Inter,system-ui,-apple-system,sans-serif;color:#F4F4F4}
+  .mark{width:280px;height:280px;flex:none}
+  .mark svg{width:280px;height:280px;display:block;border-radius:64px}
+  h1{margin:0;font-size:72px;letter-spacing:-.04em;font-weight:800;line-height:1}
+  p{margin:14px 0 0;font-size:28px;color:#A3A3A3;font-weight:600}
+</style></head>
+<body>
+  <div class="mark">%s</div>
+  <div>
+    <h1>Night Desk</h1>
+    <p>by Dark Night · darknight.online</p>
+  </div>
+</body></html>
+"""
+        % svg_text,
+        encoding="utf-8",
+    )
+
+
+def og_cairo(svg: bytes) -> bytes:
+    import cairosvg
+    from PIL import Image, ImageDraw, ImageFont
+
+    mark = cairosvg.svg2png(bytestring=svg, output_width=280, output_height=280)
+    from io import BytesIO
+
+    canvas = Image.new("RGB", OG_SIZE, "#0E0E0E")
+    tile = Image.open(BytesIO(mark)).convert("RGBA")
+    canvas.paste(tile, (220, (OG_SIZE[1] - 280) // 2), tile)
+    draw = ImageDraw.Draw(canvas)
+    try:
+        title_font = ImageFont.truetype("DejaVuSans-Bold.ttf", 72)
+        sub_font = ImageFont.truetype("DejaVuSans.ttf", 28)
+    except OSError:
+        title_font = ImageFont.load_default()
+        sub_font = title_font
+    draw.text((540, 240), "Night Desk", font=title_font, fill="#F4F4F4")
+    draw.text((540, 330), "by Dark Night · darknight.online", font=sub_font, fill="#A3A3A3")
+    buf = BytesIO()
+    canvas.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def ico_from_pngs(entries: list[tuple[int, bytes]], dest: Path) -> None:
+    count = len(entries)
+    offset = 6 + 16 * count
+    chunks = []
+    dir_bytes = [struct.pack("<HHH", 0, 1, count)]
+    for size, blob in entries:
+        w = 0 if size >= 256 else size
+        dir_bytes.append(struct.pack("<BBBBHHII", w, w, 0, 0, 1, 32, len(blob), offset))
+        chunks.append(blob)
+        offset += len(blob)
+    dest.write_bytes(b"".join(dir_bytes) + b"".join(chunks))
+
+
+def main() -> None:
+    if not SVG_PATH.is_file():
+        sys.exit("build-icons: favicon.svg is missing")
+    svg_text = SVG_PATH.read_text(encoding="utf-8").strip()
+    svg = svg_text.encode("utf-8")
+    cairo = have_cairo()
+    chrome = None if cairo else chrome_bin()
+    if not cairo and not chrome:
+        sys.exit(
+            "build-icons: install cairosvg and Pillow (`pip install cairosvg pillow`) "
+            "or provide Chrome/Chromium on PATH."
+        )
+
+    png_by_size: dict[int, bytes] = {}
+    if cairo:
+        for size in (16, 32, 48, 180):
+            png_by_size[size] = render_cairo(svg, size)
+        og_bytes = og_cairo(svg)
+    else:
+        with tempfile.TemporaryDirectory(prefix="nd-icons-") as raw:
+            tmp = Path(raw)
+            for size in (16, 32, 48, 180):
+                html = tmp / f"mark-{size}.html"
+                png = tmp / f"mark-{size}.png"
+                write_mark_html(html, svg_text, size)
+                png_by_size[size] = run_chrome(chrome, html, png, size, size)
+            og_html = tmp / "og.html"
+            og_png = tmp / "og.png"
+            write_og_html(og_html, svg_text)
+            og_bytes = run_chrome(chrome, og_html, og_png, OG_SIZE[0], OG_SIZE[1])
+
+    for size, dest in OUT.items():
+        dest.write_bytes(png_by_size[size])
+        print("wrote", dest.relative_to(ROOT))
+    ico_from_pngs(
+        [(16, png_by_size[16]), (32, png_by_size[32]), (48, png_by_size[48])],
+        ICO_PATH,
+    )
+    print("wrote", ICO_PATH.relative_to(ROOT))
+    OG_PATH.write_bytes(og_bytes)
+    print("wrote", OG_PATH.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()
