@@ -152,3 +152,45 @@
   .nd-buddy-lantern{transition:opacity .3s ease,transform .3s ease}
   .nd-buddy-x{transition:opacity .2s ease}
 }
+
+/* Page chaser: fixed follower that never takes clicks. */
+.nd-chaser{
+  position:fixed;
+  left:0;top:0;
+  width:64px;height:64px;
+  z-index:30;
+  pointer-events:none;
+  transform:translate3d(-200px,-200px,0);
+  transform-origin:50% 80%;
+  opacity:0;
+  visibility:hidden;
+  will-change:transform;
+  contain:layout style;
+}
+.nd-chaser.is-out{
+  opacity:1;
+  visibility:visible;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.45));
+}
+.nd-chaser .nd-mascot,
+.nd-chaser .nd-mascot svg{
+  width:100%;
+  height:100%;
+  pointer-events:none!important;
+}
+.nd-mascot--brand.is-ghost{
+  outline:1px dashed rgba(83,200,122,.55);
+  outline-offset:1px;
+  border-radius:50%;
+}
+.nd-mascot--brand.is-ghost svg{
+  opacity:.16;
+  filter:grayscale(1);
+}
+body.nd-chasing .nd-buddy{
+  opacity:0!important;
+  visibility:hidden!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .nd-chaser{display:none!important}
+}

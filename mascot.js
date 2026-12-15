@@ -29,6 +29,7 @@
         '<g class="nd-mascot-ear-r"><path fill="' + FILL + '" d="M33.2 14.6 C34.6 7.4 26.4 8.0 28.2 14.8 Q31.2 15.2 33.2 14.6 Z"/></g>' +
         '<path fill="' + FILL + '" d="M24 10.2 C35.6 10.2 43.0 16.8 43.4 27.4 C43.8 33.6 41.6 34.8 41.0 37.0 C38.2 43.2 31.4 44.8 24 44.8 C16.6 44.8 9.8 43.2 7.0 37.0 C6.4 34.8 4.2 33.6 4.6 27.4 C5.0 16.8 12.4 10.2 24 10.2 Z"/>' +
         '<g class="nd-mascot-sprout"><path fill="' + FILL + '" d="M23.4 12.0 C23.0 6.0 26.2 5.2 27.0 8.4 C26.0 7.2 24.6 8.0 24.6 12.4 Z"/></g>' +
+        '<g class="nd-mascot-face">' +
         '<rect x="11.8" y="21.2" width="24.4" height="5.2" rx="2.6" fill="' + EYE + '"/>' +
         '<ellipse cx="19.4" cy="23.7" rx="4.2" ry="3.35" fill="' + EYE + '"/>' +
         '<ellipse cx="30.2" cy="23.7" rx="4.2" ry="3.35" fill="' + EYE + '"/>' +
@@ -43,6 +44,7 @@
           "</g>" +
         "</g>" +
         '<path class="nd-mascot-smile" d="M21.0 32.4 Q24.4 32.5 27.4 30.9" fill="none" stroke="' + EYE + '" stroke-width="2.15" stroke-linecap="round"/>' +
+        "</g>" +
         '<g class="nd-mascot-heart" opacity="0">' +
           '<path d="M38.2 7.2 C38.2 5.6 39.6 4.6 40.8 5.8 C42 4.6 43.4 5.6 43.4 7.2 C43.4 10.2 40.8 12.6 40.8 12.6 C40.8 12.6 38.2 10.2 38.2 7.2Z" fill="#FF6B8A"/>' +
         "</g>" +
@@ -138,7 +140,7 @@
     }
 
     static maybeStartle(state, now) {
-      if (state.reduced) return;
+      if (state.reduced || state.drive) return;
       var d = state.pointerDist;
       if (d > NEAR_PX + 40) state.near = false;
       if (d < NEAR_PX && !state.near) {
@@ -415,10 +417,18 @@
         leanX = state.curX * 5.5;
         leanY = state.curY * 4;
         var follow = this.clamp(state.curX * MAX_ROT, -MAX_ROT - 3, MAX_ROT + 3);
-        rot = follow + Math.sin(t * 16) * 3.4 * hover + state.idleTilt;
+        var lagV = state.vx;
+        if (state.drive) {
+          // The page chaser moves the whole element; here only the trailing parts react.
+          follow = state.drive.rot;
+          lagV = state.drive.vxn;
+          leanX = 0;
+          leanY = 0;
+        }
+        rot = (state.drive ? 0 : follow) + Math.sin(t * 16) * 3.4 * hover + state.idleTilt;
 
         // Squash and stretch from follow speed.
-        var speed = Math.sqrt(state.vx * state.vx + state.vy * state.vy);
+        var speed = state.drive ? 0 : Math.sqrt(state.vx * state.vx + state.vy * state.vy);
         var sq = this.clamp(speed * 0.06, 0, 0.2);
         var dirX = speed > 0.01 ? (Math.abs(state.vx) - Math.abs(state.vy)) / speed : 0;
         squashX = 1 + sq * dirX;
@@ -427,14 +437,14 @@
         // Sprout lags the body, so it trails and then settles.
         var sp = this.spring(state.sprout, state.sproutV, follow, dt, 40, 4.2);
         state.sprout = sp.pos; state.sproutV = sp.vel;
-        sproutRot = this.clamp((state.sprout - follow) * 2 - state.vx * 3, -36, 36);
+        sproutRot = this.clamp((state.sprout - follow) * 2 - lagV * 3, -36, 36);
         // Ears trail a little less than the sprout, and one after the other.
         var el = this.spring(state.earL, state.earLV, follow, dt, 85, 6);
         state.earL = el.pos; state.earLV = el.vel;
         var er2 = this.spring(state.earR, state.earRV, follow, dt, 65, 5.5);
         state.earR = er2.pos; state.earRV = er2.vel;
-        earLRot = this.clamp((state.earL - follow) * 1.5 - state.vx * 2, -28, 28);
-        earRRot = this.clamp((state.earR - follow) * 1.5 - state.vx * 2, -28, 28);
+        earLRot = this.clamp((state.earL - follow) * 1.5 - lagV * 2, -28, 28);
+        earRRot = this.clamp((state.earR - follow) * 1.5 - lagV * 2, -28, 28);
       } else {
         state.curX = 0;
         state.curY = 0;
@@ -460,6 +470,13 @@
 
       var pose = this.reactionPose(state, now);
       var st = state.reduced ? { bob: 0, sx: 1, sy: 1, rot: 0, wide: 1 } : this.startlePose(state, now);
+      if (state.excited && !state.reduced) st.wide = Math.max(st.wide, 1.32);
+      if (state.drive && state.faceEl) {
+        // Turn towards travel: slide the face across the body (keeps the smirk as drawn).
+        var turn = "translate(" + (state.drive.face * 2.4).toFixed(3) + " 0)";
+        state.faceEl.setAttribute("transform", turn);
+        if (state.sleepyEl) state.sleepyEl.setAttribute("transform", turn);
+      }
       var base = state.reduced ? 1 : state.baseScale;
       var sx = this.clamp(pose.sx * st.sx * squashX * base * (1 + hover * 0.14), 0.7, 1.5);
       var sy = this.clamp(pose.sy * st.sy * squashY * breath * base * (1 + hover * 0.14), 0.7, 1.5);
@@ -514,10 +531,23 @@
     static loop(state) {
       var self = this;
       var tick = function (now) {
+        if (state.paused) {
+          state.raf = 0;
+          return;
+        }
         self.paint(state, now);
         state.raf = window.requestAnimationFrame(tick);
       };
+      state.tick = tick;
       state.raf = window.requestAnimationFrame(tick);
+    }
+
+    static resume(state) {
+      state.paused = false;
+      if (!state.raf && state.tick) {
+        state.lastT = performance.now();
+        state.raf = window.requestAnimationFrame(state.tick);
+      }
     }
 
     static bind(host) {
@@ -527,8 +557,12 @@
         body: host.querySelector(".nd-mascot-body"),
         sproutEl: host.querySelector(".nd-mascot-sprout"),
         earLEl: host.querySelector(".nd-mascot-ear-l"),
+        faceEl: host.querySelector(".nd-mascot-face"),
+        drive: null,
+        excited: false,
+        paused: false,
         earREl: host.querySelector(".nd-mascot-ear-r"),
-        baseScale: host.getAttribute("data-nd-mascot") === "buddy" ? 1 : BASE_SCALE,
+        baseScale: host.getAttribute("data-nd-mascot") === "brand" ? BASE_SCALE : 1,
         eyeTrack: host.querySelector(".nd-mascot-eye-track"),
         eyeBlink: host.querySelector(".nd-mascot-eye-blink"),
         eyesHappy: host.querySelector(".nd-mascot-eyes-happy"),
@@ -882,13 +916,291 @@
     window.addEventListener("resize", readActive, { passive: true });
   };
 
+
+  /* Page chaser: a fixed copy of the mascot that pops out of the header and follows the pointer like a pet. */
+  class NightDeskChase {
+    static init() {
+      if (NightDeskMascot.prefersReduced()) return;
+      var tile = document.querySelector(".nav [data-nd-mascot='brand']") || document.querySelector("[data-nd-mascot='brand']");
+      if (!tile || NightDeskChase.c) return;
+      var el = document.createElement("div");
+      el.className = "nd-chaser";
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = '<span class="nd-mascot" data-nd-mascot="chaser"></span>';
+      document.body.appendChild(el);
+      var host = el.firstChild;
+      NightDeskMascot.fill(host);
+      var m = host._nd;
+      m.drive = { rot: 0, vxn: 0, face: 0 };
+      m.paused = true;
+      var c = {
+        el: el, host: host, m: m, tile: tile,
+        mode: "docked", size: 64,
+        x: 0, y: 0, vx: 0, vy: 0, sc: 1, vsc: 0,
+        px: 0, py: 0, ptrT: 0, touch: false, touchUntil: 0,
+        lastMove: 0, lastT: 0, raf: 0,
+        face: 0, rot: 0, hop: 0, hopAmp: 0,
+        hopAt: 0, dashUntil: 0, yawned: false, sit: 0,
+        hot: null
+      };
+      NightDeskChase.c = c;
+      NightDeskChase.size();
+      NightDeskChase.listen();
+      window.addEventListener("resize", function () { NightDeskChase.size(); }, { passive: true });
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var onMq = function () { if (mq.matches) NightDeskChase.dock(); };
+      if (mq.addEventListener) mq.addEventListener("change", onMq);
+      else if (mq.addListener) mq.addListener(onMq);
+    }
+
+    static size() {
+      var c = NightDeskChase.c;
+      c.size = window.innerWidth < 640 ? 56 : 64;
+      c.el.style.width = c.size + "px";
+      c.el.style.height = c.size + "px";
+    }
+
+    static home() {
+      var r = NightDeskChase.c.tile.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, scale: Math.max(0.3, r.width * NightDeskChase.tileScale() / NightDeskChase.c.size) };
+    }
+
+    static tileScale() {
+      return 1.16;
+    }
+
+    static listen() {
+      var self = NightDeskChase;
+      var c = self.c;
+      window.addEventListener("pointermove", function (e) {
+        if (e.pointerType === "touch") return;
+        self.pointer(e.clientX, e.clientY, false);
+      }, { passive: true });
+      var onTouch = function (e) {
+        var t = e.touches && e.touches[0];
+        if (!t) return;
+        self.pointer(t.clientX, t.clientY, true);
+      };
+      window.addEventListener("touchstart", onTouch, { passive: true });
+      window.addEventListener("touchmove", onTouch, { passive: true });
+      var leave = function (e) {
+        if (e && e.pointerType === "touch") return;
+        self.goHome();
+      };
+      document.documentElement.addEventListener("mouseleave", leave);
+      window.addEventListener("pointerout", function (e) {
+        if (e.pointerType !== "touch" && !e.relatedTarget) self.goHome();
+      }, { passive: true });
+      window.addEventListener("blur", leave);
+      document.addEventListener("pointerover", function (e) {
+        if (e.pointerType === "touch") return;
+        var hot = e.target && e.target.closest ? e.target.closest("a[href],button,[role='button'],summary,input[type='submit'],input[type='button']") : null;
+        if (hot === c.hot) return;
+        c.hot = hot;
+        c.m.excited = !!hot && c.mode === "chase";
+        if (hot && c.mode === "chase") {
+          var now = performance.now();
+          if (now - c.m.startleAt > 900) c.m.startleAt = now;
+        }
+      }, { passive: true });
+      window.addEventListener("pointerdown", function (e) {
+        if (c.mode === "docked") return;
+        var dx = e.clientX - c.x;
+        var dy = e.clientY - c.y;
+        if (Math.sqrt(dx * dx + dy * dy) > c.size * 2.1) return;
+        var now = performance.now();
+        c.hopAt = now;
+        NightDeskMascot.startReaction(c.m, now);
+        self.wake();
+      }, { passive: true });
+    }
+
+    static pointer(x, y, touch) {
+      var c = NightDeskChase.c;
+      var now = performance.now();
+      if (c.m.reduced) return;
+      if (c.ptrT) {
+        var dt = Math.max(8, now - c.ptrT);
+        var d = Math.sqrt((x - c.px) * (x - c.px) + (y - c.py) * (y - c.py));
+        if (!touch && d / dt > 2.6) c.dashUntil = now + 380;
+      }
+      c.px = x;
+      c.py = y;
+      c.ptrT = now;
+      c.touch = touch;
+      c.lastMove = now;
+      c.yawned = false;
+      c.m.sleepy = 0;
+      if (touch) c.touchUntil = now + 4000;
+      if (c.mode === "docked") NightDeskChase.popOut(now);
+      c.mode = "chase";
+      NightDeskChase.wake();
+    }
+
+    static popOut(now) {
+      var c = NightDeskChase.c;
+      var h = NightDeskChase.home();
+      c.x = h.x;
+      c.y = h.y;
+      c.sc = h.scale;
+      c.vsc = 0;
+      c.vx = 60;
+      c.vy = -560;
+      c.hopAt = now;
+      c.el.classList.add("is-out");
+      c.tile.classList.add("is-ghost");
+      document.body.classList.add("nd-chasing");
+      NightDeskMascot.resume(c.m);
+    }
+
+    static goHome() {
+      var c = NightDeskChase.c;
+      if (!c || c.mode === "docked") return;
+      c.mode = "home";
+      c.m.excited = false;
+      c.hot = null;
+      NightDeskChase.wake();
+    }
+
+    static dock() {
+      var c = NightDeskChase.c;
+      if (!c) return;
+      c.mode = "docked";
+      c.el.classList.remove("is-out");
+      c.el.style.transform = "translate3d(-200px,-200px,0)";
+      c.tile.classList.remove("is-ghost");
+      document.body.classList.remove("nd-chasing");
+      c.m.excited = false;
+      c.m.sleepy = 0;
+      c.m.paused = true;
+    }
+
+    static wake() {
+      var c = NightDeskChase.c;
+      if (c.raf) return;
+      c.lastT = performance.now();
+      c.raf = window.requestAnimationFrame(NightDeskChase.tick);
+    }
+
+    static target(now) {
+      var c = NightDeskChase.c;
+      var W = window.innerWidth;
+      var H = window.innerHeight;
+      var half = c.size / 2;
+      if (c.mode === "home") return NightDeskChase.home();
+      var ox = c.touch ? 46 : 54;
+      var oy = c.touch ? -58 : 52;
+      if (c.px + ox + half > W - 6) ox = -ox;
+      if (c.py + oy + half > H - 6) oy = -Math.abs(oy);
+      if (c.py + oy - half < 6) oy = Math.abs(oy);
+      return {
+        x: NightDeskMascot.clamp(c.px + ox, half + 4, W - half - 4),
+        y: NightDeskMascot.clamp(c.py + oy, half + 4, H - half - 4),
+        scale: 1
+      };
+    }
+
+    static tick(now) {
+      var self = NightDeskChase;
+      var c = self.c;
+      c.raf = 0;
+      if (c.mode === "docked") return;
+      var dt = NightDeskMascot.clamp((now - c.lastT) / 1000, 0.001, 0.033);
+      c.lastT = now;
+      if (c.touch && c.mode === "chase" && now > c.touchUntil) c.mode = "home";
+
+      var tg = self.target(now);
+      var dash = now < c.dashUntil;
+      var k = c.mode === "home" ? 60 : dash ? 190 : 75;
+      var damp = 2 * 0.74 * Math.sqrt(k);
+      c.vx += ((tg.x - c.x) * k - c.vx * damp) * dt;
+      c.vy += ((tg.y - c.y) * k - c.vy * damp) * dt;
+      var spd = Math.sqrt(c.vx * c.vx + c.vy * c.vy);
+      var cap = dash ? 3600 : 2400;
+      if (spd > cap) {
+        c.vx *= cap / spd;
+        c.vy *= cap / spd;
+        spd = cap;
+      }
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+      var dist = Math.sqrt((tg.x - c.x) * (tg.x - c.x) + (tg.y - c.y) * (tg.y - c.y));
+      var wantScale = c.mode === "home" && dist < 140 ? tg.scale : 1;
+      c.vsc += ((wantScale - c.sc) * 120 - c.vsc * 14) * dt;
+      c.sc += c.vsc * dt;
+
+      // Face the way it travels; when still, face the pointer.
+      var faceTo = c.face;
+      if (spd > 80 && Math.abs(c.vx) > 40) faceTo = c.vx > 0 ? 1 : -1;
+      else if (c.mode === "chase") faceTo = NightDeskMascot.clamp((c.px - c.x) / 60, -1, 1);
+      c.face += (faceTo - c.face) * Math.min(1, dt * 9);
+      var lean = NightDeskMascot.clamp(c.vx * 0.016, -18, 18);
+      c.rot += (lean - c.rot) * Math.min(1, dt * 12);
+
+      // Hop cadence while travelling.
+      var moving = NightDeskMascot.clamp(spd / 520, 0, 1);
+      c.hopAmp += (moving * (dash ? 6 : 10) - c.hopAmp) * Math.min(1, dt * 8);
+      if (spd > 40) c.hop += (spd * dt) / 62;
+      var arc = Math.abs(Math.sin(c.hop));
+      var bob = -arc * c.hopAmp;
+      var land = (1 - arc) * (c.hopAmp / 10);
+
+      // Squash and stretch along travel.
+      var s = NightDeskMascot.clamp(spd / 2600, 0, 0.2) + (dash ? 0.1 : 0);
+      var hz = spd > 1 ? (Math.abs(c.vx) - Math.abs(c.vy)) / spd : 0;
+      var sx = (1 + s * hz) * (1 + land * 0.1);
+      var sy = (1 - s * hz * 0.85) * (1 - land * 0.12);
+
+      // Click hop.
+      if (c.hopAt && now - c.hopAt < 520) {
+        var ht = (now - c.hopAt) / 520;
+        bob -= Math.sin(ht * Math.PI) * 26;
+        sy *= 1 + Math.sin(ht * Math.PI) * 0.12;
+        sx *= 1 - Math.sin(ht * Math.PI) * 0.08;
+      }
+
+      // Idle: settle, watch, then sit and yawn after about 6 s.
+      var idle = c.mode === "chase" && !c.touch ? now - c.lastMove : 0;
+      c.sit += ((idle > 6000 ? 1 : 0) - c.sit) * Math.min(1, dt * 5);
+      if (idle > 6000 && !c.yawned) {
+        c.yawned = true;
+        c.m.pointerOn = false;
+        c.m.idleKind = "yawn";
+        c.m.idleAt = now;
+        c.m.idleUntil = now + 900;
+      }
+      if (idle > 9500) c.m.sleepy = 1;
+      sx *= 1 + c.sit * 0.1;
+      sy *= 1 - c.sit * 0.13;
+      bob += c.sit * 4;
+
+      c.m.drive.rot = c.rot;
+      c.m.drive.vxn = c.vx / 420;
+      c.m.drive.face = c.face;
+
+      var half = c.size / 2;
+      c.el.style.transform =
+        "translate3d(" + (c.x - half).toFixed(2) + "px," + (c.y - half + bob).toFixed(2) + "px,0)" +
+        " rotate(" + c.rot.toFixed(2) + "deg)" +
+        " scale(" + (c.sc * sx).toFixed(4) + "," + (c.sc * sy).toFixed(4) + ")";
+
+      if (c.mode === "home" && dist < 2.5 && spd < 25 && Math.abs(c.sc - tg.scale) < 0.03) {
+        self.dock();
+        return;
+      }
+      c.raf = window.requestAnimationFrame(self.tick);
+    }
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
       NightDeskMascot.mount();
       NightDeskMascot.guide();
+      NightDeskChase.init();
     });
   } else {
     NightDeskMascot.mount();
     NightDeskMascot.guide();
+    NightDeskChase.init();
   }
 })();
