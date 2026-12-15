@@ -10,14 +10,25 @@
   var IDLE_KINDS = ["look", "tilt", "yawn"];
   var ORIGIN_X = 24;
   var ORIGIN_Y = 27;
+  var SPROUT_X = 24;
+  var SPROUT_Y = 12;
+  var MAX_ROT = 14;
+  var BASE_SCALE = 1.16;
+  var NEAR_PX = 120;
+  var STARTLE_MS = 700;
+  var IDLE_MS = 3000;
+  var TOUCH_IDLE_MS = 900;
+  var EYE_RX = 2.85;
+  var EYE_UP = 1.35;
+  var EYE_DOWN = 2.3;
 
   class NightDeskMascot {
     static bodyMarkup() {
       return (
-        '<path fill="' + FILL + '" d="M14.8 14.6 C13.4 7.4 21.6 8.0 19.8 14.8 Q16.8 15.2 14.8 14.6 Z"/>' +
-        '<path fill="' + FILL + '" d="M33.2 14.6 C34.6 7.4 26.4 8.0 28.2 14.8 Q31.2 15.2 33.2 14.6 Z"/>' +
+        '<g class="nd-mascot-ear-l"><path fill="' + FILL + '" d="M14.8 14.6 C13.4 7.4 21.6 8.0 19.8 14.8 Q16.8 15.2 14.8 14.6 Z"/></g>' +
+        '<g class="nd-mascot-ear-r"><path fill="' + FILL + '" d="M33.2 14.6 C34.6 7.4 26.4 8.0 28.2 14.8 Q31.2 15.2 33.2 14.6 Z"/></g>' +
         '<path fill="' + FILL + '" d="M24 10.2 C35.6 10.2 43.0 16.8 43.4 27.4 C43.8 33.6 41.6 34.8 41.0 37.0 C38.2 43.2 31.4 44.8 24 44.8 C16.6 44.8 9.8 43.2 7.0 37.0 C6.4 34.8 4.2 33.6 4.6 27.4 C5.0 16.8 12.4 10.2 24 10.2 Z"/>' +
-        '<path fill="' + FILL + '" d="M23.4 12.0 C23.0 6.0 26.2 5.2 27.0 8.4 C26.0 7.2 24.6 8.0 24.6 12.4 Z"/>' +
+        '<g class="nd-mascot-sprout"><path fill="' + FILL + '" d="M23.4 12.0 C23.0 6.0 26.2 5.2 27.0 8.4 C26.0 7.2 24.6 8.0 24.6 12.4 Z"/></g>' +
         '<rect x="11.8" y="21.2" width="24.4" height="5.2" rx="2.6" fill="' + EYE + '"/>' +
         '<ellipse cx="19.4" cy="23.7" rx="4.2" ry="3.35" fill="' + EYE + '"/>' +
         '<ellipse cx="30.2" cy="23.7" rx="4.2" ry="3.35" fill="' + EYE + '"/>' +
@@ -82,12 +93,21 @@
       return { x: event.clientX, y: event.clientY };
     }
 
-    static aimFromPointer(state, x, y) {
+    static clamp(n, lo, hi) {
+      return Math.max(lo, Math.min(hi, n));
+    }
+
+    static reach(v) {
+      // Soft curve: small offsets still read clearly, far offsets saturate at 1.
+      return (v < 0 ? -1 : 1) * Math.pow(Math.min(1, Math.abs(v)), 0.6);
+    }
+
+    static aimFromPointer(state, x, y, holdMs) {
       var box = state.host.getBoundingClientRect();
       var cx = box.left + box.width / 2;
       var cy = box.top + box.height / 2;
-      var nx = (x - cx) / Math.max(280, window.innerWidth * 0.5);
-      var ny = (y - cy) / Math.max(200, window.innerHeight * 0.5);
+      var nx = this.reach((x - cx) / Math.max(260, window.innerWidth * 0.3));
+      var ny = this.reach((y - cy) / Math.max(200, window.innerHeight * 0.3));
       var mag = Math.sqrt(nx * nx + ny * ny);
       if (mag > 1) {
         nx /= mag;
@@ -95,28 +115,95 @@
       }
       state.targetX = nx;
       state.targetY = ny;
+      var dx = x - cx;
+      var dy = y - cy;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var lock = dist > 0.001 ? Math.pow(Math.min(1, dist / 60), 0.5) / dist : 0;
+      state.eyeTx = dx * lock;
+      state.eyeTy = dy * lock;
+      state.pointerDist = dist;
       state.pointerOn = true;
+      state.followUntil = performance.now() + (holdMs || IDLE_MS);
+    }
+
+    static recentre(state) {
+      state.pointerOn = false;
+      state.followUntil = 0;
+      state.targetX = 0;
+      state.targetY = 0;
+      state.eyeTx = 0;
+      state.eyeTy = 0;
+      state.near = false;
+      state.nextIdle = performance.now() + 1200 + Math.random() * 1500;
+    }
+
+    static maybeStartle(state, now) {
+      if (state.reduced) return;
+      var d = state.pointerDist;
+      if (d > NEAR_PX + 40) state.near = false;
+      if (d < NEAR_PX && !state.near) {
+        state.near = true;
+        if (now - state.startleAt > 1400 && !(state.reactUntil && now < state.reactUntil)) {
+          state.startleAt = now;
+          state.idleKind = "";
+          state.idleUntil = 0;
+        }
+      }
+    }
+
+    static startlePose(state, now) {
+      var pose = { bob: 0, sx: 1, sy: 1, rot: 0, wide: 1 };
+      if (!state.startleAt || now - state.startleAt >= STARTLE_MS) return pose;
+      var t = (now - state.startleAt) / STARTLE_MS;
+      var fade = 1 - t;
+      pose.bob = -Math.abs(Math.sin(t * Math.PI * 2)) * 6.5 * fade;
+      pose.sy = 1 + Math.cos(t * Math.PI * 4) * 0.18 * fade;
+      pose.sx = 1 - Math.cos(t * Math.PI * 4) * 0.15 * fade;
+      pose.rot = Math.sin(t * Math.PI * 4) * 7 * fade;
+      pose.wide = 1 + Math.sin(Math.min(1, t * 1.6) * Math.PI) * 0.5;
+      return pose;
     }
 
     static attachPointer(state) {
       var self = this;
       var onMove = function (event) {
-        if (state.reduced) return;
+        if (event.pointerType === "touch") return;
         var p = self.pointerXY(event);
-        self.aimFromPointer(state, p.x, p.y);
+        self.aimFromPointer(state, p.x, p.y, IDLE_MS);
+        self.maybeStartle(state, performance.now());
       };
-      var onLeave = function () {
-        state.pointerOn = false;
-        state.targetX = 0;
-        state.targetY = 0;
+      var onTouch = function (event) {
+        var p = self.pointerXY(event);
+        self.aimFromPointer(state, p.x, p.y, TOUCH_IDLE_MS * 4);
+        self.maybeStartle(state, performance.now());
+      };
+      var onTouchEnd = function () {
+        state.followUntil = performance.now() + TOUCH_IDLE_MS;
+      };
+      var onLeave = function (event) {
+        if (event && event.pointerType === "touch") return;
+        self.recentre(state);
+      };
+      var onOut = function (event) {
+        if (event.pointerType === "touch") return;
+        if (!event.relatedTarget) self.recentre(state);
       };
       window.addEventListener("pointermove", onMove, { passive: true });
-      window.addEventListener("mousemove", onMove, { passive: true });
-      window.addEventListener("touchmove", onMove, { passive: true });
-      window.addEventListener("touchend", onLeave, { passive: true });
+      window.addEventListener("touchstart", onTouch, { passive: true });
+      window.addEventListener("touchmove", onTouch, { passive: true });
+      window.addEventListener("touchend", onTouchEnd, { passive: true });
+      window.addEventListener("touchcancel", onTouchEnd, { passive: true });
       window.addEventListener("blur", onLeave);
+      window.addEventListener("pointerout", onOut, { passive: true });
       document.addEventListener("mouseleave", onLeave);
+      document.documentElement.addEventListener("mouseleave", onLeave);
       document.documentElement.addEventListener("pointerleave", onLeave);
+    }
+
+    static spring(pos, vel, target, dt, k, c) {
+      var acc = (target - pos) * k - vel * c;
+      var v = vel + acc * dt;
+      return { pos: pos + v * dt, vel: v };
     }
 
     static attachPlay(state) {
@@ -193,6 +280,16 @@
         return;
       }
       if (state.reactUntil && now < state.reactUntil) return;
+      if (state.pointerOn) {
+        // The pointer is leading; idle looks and tilts would fight the follow.
+        state.idleKind = "";
+        state.idleUntil = 0;
+        state.idleLookX = 0;
+        state.idleLookY = 0;
+        state.idleTilt = 0;
+        if (state.nextIdle < now + 1500) this.queueIdle(state, now);
+        return;
+      }
       if (state.hoverOn) {
         if (state.idleKind) {
           state.idleKind = "";
@@ -258,7 +355,7 @@
       }
       pose.sx = 1 + squash * 0.16;
       pose.sy = 1 - squash * 0.18;
-      pose.bob = -bounce * 2.4;
+      pose.bob = -bounce * 6.5;
       pose.rot = Math.sin(t * Math.PI * 3) * 7;
       if (state.reactKind === "happy") {
         pose.happy = t < 0.82 ? 1 : 1 - (t - 0.82) / 0.18;
@@ -282,6 +379,10 @@
       this.applyIdle(state, now);
       this.applyBlink(state, now);
 
+      var dt = this.clamp((now - state.lastT) / 1000, 0.001, 0.033);
+      state.lastT = now;
+      if (state.followUntil && now > state.followUntil) this.recentre(state);
+
       var bob = 0;
       var leanX = 0;
       var leanY = 0;
@@ -289,34 +390,81 @@
       var breath = 1;
       var eyeX = 0;
       var eyeY = 0;
+      var squashX = 1;
+      var squashY = 1;
+      var sproutRot = 0;
+      var earLRot = 0;
+      var earRRot = 0;
       var hover = state.hover;
 
+      // Pupils: quick lerp, runs under reduced motion too.
+      var eyeK = 1 - Math.exp(-dt * 30);
+      state.eyeFx += ((state.pointerOn ? state.eyeTx : state.targetX) - state.eyeFx) * eyeK;
+      state.eyeFy += ((state.pointerOn ? state.eyeTy : state.targetY) - state.eyeFy) * eyeK;
+
       if (!state.reduced) {
-        var ease = 0.14;
-        state.curX += (state.targetX - state.curX) * ease;
-        state.curY += (state.targetY - state.curY) * ease;
+        var sx0 = this.spring(state.curX, state.vx, state.targetX, dt, 130, 9.5);
+        var sy0 = this.spring(state.curY, state.vy, state.targetY, dt, 130, 9.5);
+        state.curX = sx0.pos; state.vx = sx0.vel;
+        state.curY = sy0.pos; state.vy = sy0.vel;
         state.hover += ((state.hoverOn ? 1 : 0) - state.hover) * 0.2;
         hover = state.hover;
         var t = (now - state.born) / 1000;
-        bob = Math.sin(t * 1.35) * 0.7 - hover * 1.3;
+        bob = Math.sin(t * 1.35) * 0.7 - hover * 2.4;
         breath = 1 + Math.sin(t * 1.55) * 0.028;
-        leanX = state.curX * 2.2;
-        leanY = state.curY * 1.8;
-        rot = state.curX * 10 + Math.sin(t * 16) * 3.4 * hover + state.idleTilt;
-        eyeX = (state.curX + state.idleLookX) * 1.7;
-        eyeY = (state.curY + state.idleLookY) * 1.3;
+        leanX = state.curX * 5.5;
+        leanY = state.curY * 4;
+        var follow = this.clamp(state.curX * MAX_ROT, -MAX_ROT - 3, MAX_ROT + 3);
+        rot = follow + Math.sin(t * 16) * 3.4 * hover + state.idleTilt;
+
+        // Squash and stretch from follow speed.
+        var speed = Math.sqrt(state.vx * state.vx + state.vy * state.vy);
+        var sq = this.clamp(speed * 0.06, 0, 0.2);
+        var dirX = speed > 0.01 ? (Math.abs(state.vx) - Math.abs(state.vy)) / speed : 0;
+        squashX = 1 + sq * dirX;
+        squashY = 1 - sq * dirX * 0.9;
+
+        // Sprout lags the body, so it trails and then settles.
+        var sp = this.spring(state.sprout, state.sproutV, follow, dt, 40, 4.2);
+        state.sprout = sp.pos; state.sproutV = sp.vel;
+        sproutRot = this.clamp((state.sprout - follow) * 2 - state.vx * 3, -36, 36);
+        // Ears trail a little less than the sprout, and one after the other.
+        var el = this.spring(state.earL, state.earLV, follow, dt, 85, 6);
+        state.earL = el.pos; state.earLV = el.vel;
+        var er2 = this.spring(state.earR, state.earRV, follow, dt, 65, 5.5);
+        state.earR = er2.pos; state.earRV = er2.vel;
+        earLRot = this.clamp((state.earL - follow) * 1.5 - state.vx * 2, -28, 28);
+        earRRot = this.clamp((state.earR - follow) * 1.5 - state.vx * 2, -28, 28);
       } else {
         state.curX = 0;
         state.curY = 0;
+        state.vx = 0;
+        state.vy = 0;
+        state.sprout = 0;
+        state.sproutV = 0;
+        state.earL = 0; state.earLV = 0; state.earR = 0; state.earRV = 0;
         state.hover = 0;
         hover = 0;
       }
 
+      eyeX = (state.eyeFx + state.idleLookX) * EYE_RX;
+      eyeY = (state.eyeFy + state.idleLookY) * (state.eyeFy + state.idleLookY < 0 ? EYE_UP : EYE_DOWN);
+      // Keep the pupil inside the mask hole (ellipse).
+      var ex = eyeX / 2.88;
+      var ey = eyeY / (eyeY < 0 ? 1.38 : 2.4);
+      var er = Math.sqrt(ex * ex + ey * ey);
+      if (er > 1) {
+        eyeX /= er;
+        eyeY /= er;
+      }
+
       var pose = this.reactionPose(state, now);
-      var sx = pose.sx * (1 + hover * 0.1);
-      var sy = pose.sy * breath * (1 + hover * 0.1);
-      bob += pose.bob;
-      rot += pose.rot;
+      var st = state.reduced ? { bob: 0, sx: 1, sy: 1, rot: 0, wide: 1 } : this.startlePose(state, now);
+      var base = state.reduced ? 1 : state.baseScale;
+      var sx = this.clamp(pose.sx * st.sx * squashX * base * (1 + hover * 0.14), 0.7, 1.5);
+      var sy = this.clamp(pose.sy * st.sy * squashY * breath * base * (1 + hover * 0.14), 0.7, 1.5);
+      bob += pose.bob + st.bob;
+      rot += pose.rot + st.rot;
 
       state.body.setAttribute(
         "transform",
@@ -336,11 +484,18 @@
           ORIGIN_Y +
           ")"
       );
+      state.earLEl.setAttribute("transform", "rotate(" + earLRot.toFixed(3) + " 17 15)");
+      state.earREl.setAttribute("transform", "rotate(" + earRRot.toFixed(3) + " 31 15)");
+      state.sproutEl.setAttribute(
+        "transform",
+        "rotate(" + sproutRot.toFixed(3) + " " + SPROUT_X + " " + SPROUT_Y + ")"
+      );
       state.eyeTrack.setAttribute(
         "transform",
         "translate(" + eyeX.toFixed(3) + " " + eyeY.toFixed(3) + ")"
       );
-      state.eyeBlink.style.transform = "scaleY(" + state.blinkS.toFixed(3) + ")";
+      state.eyeBlink.style.transform =
+        "scale(" + st.wide.toFixed(3) + "," + (st.wide * state.blinkS).toFixed(3) + ")";
       state.eyeBlink.setAttribute("opacity", pose.happy > 0.4 ? "0" : "1");
       state.eyesHappy.setAttribute("opacity", Math.max(0, Math.min(1, pose.happy)).toFixed(3));
       state.heart.setAttribute("opacity", Math.max(0, Math.min(1, pose.heart)).toFixed(3));
@@ -370,6 +525,10 @@
       var state = {
         host: host,
         body: host.querySelector(".nd-mascot-body"),
+        sproutEl: host.querySelector(".nd-mascot-sprout"),
+        earLEl: host.querySelector(".nd-mascot-ear-l"),
+        earREl: host.querySelector(".nd-mascot-ear-r"),
+        baseScale: host.getAttribute("data-nd-mascot") === "buddy" ? 1 : BASE_SCALE,
         eyeTrack: host.querySelector(".nd-mascot-eye-track"),
         eyeBlink: host.querySelector(".nd-mascot-eye-blink"),
         eyesHappy: host.querySelector(".nd-mascot-eyes-happy"),
@@ -385,6 +544,20 @@
         targetY: 0,
         curX: 0,
         curY: 0,
+        vx: 0,
+        vy: 0,
+        eyeFx: 0,
+        eyeFy: 0,
+        sprout: 0,
+        sproutV: 0,
+        earL: 0, earLV: 0, earR: 0, earRV: 0,
+        eyeTx: 0,
+        eyeTy: 0,
+        pointerDist: 9999,
+        near: false,
+        startleAt: 0,
+        followUntil: 0,
+        lastT: performance.now(),
         blinkS: 1,
         blinkAt: 0,
         blinkUntil: 0,
@@ -417,10 +590,10 @@
           state.pointerOn = false;
           state.hoverOn = false;
           state.hover = 0;
-          state.targetX = 0;
-          state.targetY = 0;
           state.curX = 0;
           state.curY = 0;
+          state.vx = 0;
+          state.vy = 0;
           state.idleKind = "";
           state.idleLookX = 0;
           state.idleLookY = 0;
