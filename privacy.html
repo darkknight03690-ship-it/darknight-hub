@@ -43,7 +43,7 @@
   <h2>What the public site is</h2>
   <p>The public site is static HTML hosted on GitHub Pages. Example names, toolkits and counts on the pages are sample content, not records about real people.</p>
   <h2>Information this draft cannot confirm</h2>
-  <p>This repository does not document a live account system, analytics product, mailing list, or payment flow for Night Desk. The “Request an invite” form on the home page is labelled as not connected. Until a review is complete, this draft does not claim that the operator does or does not collect personal data, appoint processors, or transfer data internationally.</p>
+  <p>Join the desk collects a work email, stores it as pending until the person clicks a confirmation link, and can later mark the row unsubscribed. Intended processors, once Ankit creates the accounts, are Supabase (Postgres), Vercel (the join API) and the chosen mail adapter (Resend or SMTP). Until those accounts exist, this draft does not claim that production data is held there. There is still no analytics product, account login or payment flow on the public Pages site.</p>
   <h2>Infrastructure run by others</h2>
   <p>Visiting darknight.online means your browser talks to GitHub Pages and its content delivery network. Visiting GitHub to view the repository or open an issue means you use GitHub’s own services. Those providers publish their own privacy notices. This draft does not restate them.</p>
   <h2>Cookies</h2>
@@ -84,9 +84,12 @@
     </div>
   </div>
 </footer>
+<div class="dock"><a class="btn" href="index.html#join">Join the desk</a></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="mascot.js"></script>
 <script src="motion.js"></script>
+<script src="join-config.js"></script>
+<script src="join.js"></script>
 </body>
 </html>
