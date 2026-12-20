@@ -36,10 +36,9 @@
     <h1 class="page" id="tk-title">Toolkit</h1>
     <p class="lead" id="tk-summary"></p>
     <div class="actions">
-      <button class="btn" type="button" data-demo>Adapt this toolkit</button>
-      <button class="btn ghost" type="button" data-demo><span class="sq" aria-hidden="true"></span>Download</button>
-      <button class="btn ghost" type="button" data-demo>Light a lantern</button>
+      <a class="btn" href="about.html#contribute">Adapt this toolkit</a>
     </div>
+    <p class="note" style="margin-top:12px">Sample contents are listed below. Files are not published for download yet. Lantern counts stay labelled as sample.</p>
   </div>
 </section>
 <section class="block flush">
@@ -49,8 +48,8 @@
       <div class="panel"><h2>Contents</h2><ul class="rows" id="tk-files"></ul></div>
       <div class="panel"><h2>Versions</h2><ol class="timeline" id="tk-versions"></ol></div>
       <div class="panel" id="discussion"><h2>Discussion</h2><ul class="thread" id="tk-thread"></ul>
-        <label class="sr" for="reply">Add a reply</label><textarea id="reply" placeholder="Add a reply or suggest an improvement"></textarea>
-        <div class="actions" style="margin-top:12px"><button class="btn sm" type="button" data-demo>Post reply</button></div></div>
+        <p class="note">Replies go to the public issue tracker. Do not include client-confidential material.</p>
+        <div class="actions" style="margin-top:12px"><a class="btn sm" id="tk-discuss-link" href="https://github.com/darkknight03690-ship-it/darknight-hub/issues/new?title=Toolkit%20discussion" rel="noopener">Open a GitHub issue</a></div></div>
     </div>
     <aside>
       <div class="panel"><h2>Details</h2><dl class="kv" id="tk-meta"></dl></div>
@@ -62,7 +61,6 @@
 <section class="block">
   <div class="wrap"><div class="head-row"><div><p class="eyebrow">Related</p><h2>Related toolkits.</h2></div></div><div class="grid g3" id="tk-related"></div></div>
 </section>
-<p id="demo-note" class="wrap note" tabindex="-1" role="status" hidden>This action is not connected yet.</p>
 </main>
 <footer class="foot">
   <div class="wrap">
@@ -92,9 +90,12 @@
     </div>
   </div>
 </footer>
+<div class="dock"><a class="btn" href="index.html#join">Join the desk</a></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="mascot.js"></script>
 <script src="motion.js"></script>
+<script src="join-config.js"></script>
+<script src="join.js"></script>
 </body>
 </html>

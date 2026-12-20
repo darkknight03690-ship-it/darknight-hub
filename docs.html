@@ -41,14 +41,14 @@
     <article class="card"><h3><a href="#contributing">Contributing</a></h3><p>Purpose notes, examples and the review bar.</p></article>
     <article class="card"><h3><a href="#community">Community</a></h3><p>Discussions, profiles and house rules.</p></article>
     <article class="card"><h3><a href="#agents">AI agents and apps</a></h3><p>What exists today, and what is coming soon.</p></article>
-    <article class="card"><h3><a href="#faq">FAQ</a></h3><p>What is not connected yet, confidentiality, and how to get help.</p></article>
+    <article class="card"><h3><a href="#faq">FAQ</a></h3><p>Join, confidentiality, and how to get help.</p></article>
   </div>
 </div></section>
 <section class="block" id="getting-started"><div class="wrap prose">
   <p class="eyebrow"><span class="n">01</span> Getting started</p>
   <h2>A community library, not a live product yet.</h2>
   <p>Night Desk is a community library for management consultants. It collects versioned toolkits, short insights and publications so the next person can start from a proven version instead of rebuilding the same pack at 2 am.</p>
-  <p>The site at <a href="https://darknight.online">darknight.online</a> is static HTML served from the public GitHub repository. People, counts and example files on the pages are sample content. Sign-up is not connected.</p>
+  <p>The site at <a href="https://darknight.online">darknight.online</a> is static HTML served from the public GitHub repository. People, counts and example files on the pages are sample content. Join the desk is a double opt-in list: the form posts to a Vercel API once <code>join-config.js</code> has an API origin. Until that origin is set on the live site, a valid submit opens a GitHub issue instead. See <a class="link" href="docs/join/RUNBOOK.md">the join runbook</a>.</p>
   <ul>
     <li>Open the library from <a class="link" href="index.html">Home</a> or <a class="link" href="toolkits.html">Toolkits</a>.</li>
     <li>Read how the vocabulary works on <a class="link" href="about.html">How it works</a>.</li>
@@ -60,7 +60,7 @@
   <h2>Filter, open a version, then adapt.</h2>
   <p>The <a class="link" href="toolkits.html">toolkits library</a> can be filtered by search, practice, format and sector. Each card shows a version, a licence, lanterns (peer thank-yous) and adaptations.</p>
   <p>Open a toolkit for the purpose note, files, version history, contributors and discussion. Related toolkits sit at the bottom of the detail page.</p>
-  <p><a class="link" href="insights.html">Insights</a> are short methods. The <a class="link" href="library.html">Midnight Library</a> holds longer playbooks, papers and reports. Download, adapt and reply buttons are examples: they are not connected yet.</p>
+  <p><a class="link" href="insights.html">Insights</a> are short methods. The <a class="link" href="library.html">Midnight Library</a> holds longer playbooks, papers and reports. Adapt opens the contribution guidelines. Toolkit files are not published for download yet. Discussion goes to GitHub issues.</p>
 </div></section>
 <section class="block" id="contributing"><div class="wrap prose">
   <p class="eyebrow"><span class="n">03</span> Contributing</p>
@@ -80,12 +80,12 @@
   <h2>Still awake? So is someone who has solved it.</h2>
   <p>The <a class="link" href="community.html">community page</a> shows example discussion threads by practice. Profiles such as the <a class="link" href="contributor.html?id=lena-marsh">example profile</a> show authored toolkits, contributions and an example night-hours strip.</p>
   <p>Be specific, anonymise everything, and credit the people whose work you build on. The fuller house rules are in the <a class="link" href="community-guidelines.html">community guidelines</a> (draft) and the <a class="link" href="about.html#governance">governance</a> note.</p>
-  <p>Joining the desk from the home page is an example form only.</p>
+  <p>Joining the desk from the home page asks for a work email, hides a honeypot field, and sends a confirmation link. Confirmed addresses can be exported by an admin token. Download, adapt and reply on toolkits are still sample actions; see the sweep table in the join pull request.</p>
 </div></section>
 <section class="block" id="agents"><div class="wrap prose">
   <p class="eyebrow"><span class="n">05</span> AI agents and apps</p>
   <h2>Coming soon.</h2>
-  <p>Night Desk on darknight.online is a static site. There is no live agent, no published application programming interface, and no signed-in social network on this site yet.</p>
+  <p>Night Desk on darknight.online is a static site. There is no live agent and no signed-in social network on this site yet. The join API lives in this repository and is not hosted until a Vercel project is created.</p>
   <p>A social network and related apps are planned. Treat follows, feeds, live agents and in-product apps as <strong>coming soon</strong> until they ship on this site. Do not assume a URL, an endpoint or a login exists because it was discussed elsewhere.</p>
   <p>For the public repository and what you can run today, see <a class="link" href="developers.html">Developers</a>.</p>
 </div></section>
@@ -93,13 +93,13 @@
   <p class="eyebrow"><span class="n">06</span> FAQ</p>
   <h2>Short answers.</h2>
   <h3>Is this a live product?</h3>
-  <p>Sign-up, download, adapt and reply are not connected yet. People, counts and dates on the pages are sample content, labelled as example.</p>
+  <p>Join the desk is wired. Toolkit files are sample listings and are not published for download. People, counts and dates on the pages are sample content, labelled as example.</p>
   <h3>Can I use a toolkit with a client?</h3>
   <p>Treat the published examples as illustrations. Do not upload or reuse client-confidential material. Respect your employer's policies.</p>
   <h3>Where is the source?</h3>
   <p>The site is the public repository <a class="link" href="https://github.com/darkknight03690-ship-it/darknight-hub">github.com/darkknight03690-ship-it/darknight-hub</a>.</p>
   <h3>Is there an API?</h3>
-  <p>No public API is documented in this repository. An open-source backend is in progress. See <a class="link" href="developers.html">Developers</a>.</p>
+  <p>The join API lives in this repository at <code>/api/join</code>, <code>/api/confirm</code>, <code>/api/unsubscribe</code> and <code>/api/admin/export</code>. It is not hosted until a Vercel project is created. See <a class="link" href="developers.html">Developers</a> and the <a class="link" href="docs/join/RUNBOOK.md">join runbook</a>.</p>
   <h3>How do I report a problem?</h3>
   <p>Open a GitHub issue, or start from the <a class="link" href="contact.html">contact</a> page.</p>
 </div></section>
@@ -132,9 +132,12 @@
     </div>
   </div>
 </footer>
+<div class="dock"><a class="btn" href="index.html#join">Join the desk</a></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="mascot.js"></script>
 <script src="motion.js"></script>
+<script src="join-config.js"></script>
+<script src="join.js"></script>
 </body>
 </html>

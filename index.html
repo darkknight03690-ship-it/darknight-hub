@@ -336,17 +336,19 @@
     <h2>Your best work was built at night. <em class="accent">Let it light someone else's.</em></h2>
     <p>Join the desk. Share a toolkit, improve one, or help build the platform. It is free, and the code is on GitHub.</p>
     <div class="join">
-      <form onsubmit="return false" aria-label="Join (example, not connected)">
+      <form class="join-form" method="post" action="" data-join aria-label="Join the desk">
         <label class="sr" for="join-email">Work email</label>
-        <input id="join-email" type="email" placeholder="you@example.com" autocomplete="email">
-        <button class="btn" type="button" data-demo>Join the desk</button>
+        <input id="join-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
+        <label class="hp" for="join-company">Company website</label>
+        <input class="hp" id="join-company" name="company_website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn" type="submit">Join the desk</button>
       </form>
       <a class="btn ghost" href="about.html#contribute">Contribute</a>
-      <p class="note" style="width:100%">Sign-up is not connected yet. Code is on <a class="link" href="https://github.com/darkknight03690-ship-it/darknight-hub" rel="noopener">GitHub</a> under the MIT licence.</p>
+      <p class="join-privacy note" style="width:100%">By joining you agree we may email a confirmation link. Read the <a class="link" href="privacy.html">privacy</a> draft. Code is on <a class="link" href="https://github.com/darkknight03690-ship-it/darknight-hub" rel="noopener">GitHub</a> under the MIT licence.</p>
+      <div id="join-status" class="join-status" role="status" aria-live="polite" hidden></div>
     </div>
   </div>
 </section>
-<p id="demo-note" class="wrap note" tabindex="-1" role="status" hidden>This action is not connected yet.</p>
 </main>
 <footer class="foot">
   <div class="wrap">
@@ -382,5 +384,7 @@
 <script src="mascot.js"></script>
 <script src="motion.js"></script>
 <script src="land.js"></script>
+<script src="join-config.js"></script>
+<script src="join.js"></script>
 </body>
 </html>
