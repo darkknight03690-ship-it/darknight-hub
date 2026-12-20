@@ -1,6 +1,6 @@
 /* Night Desk — EXAMPLE DATA ONLY.
    Every person, toolkit, article, publication, discussion, number and date below is fictional
-   example content for a prototype. Replace this file to swap in real data later. */
+   example content. Replace this file to swap in real data later. */
 window.ND = {
   site: { name: "Night Desk", domain: "darknight.online", example: true },
 

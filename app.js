@@ -1,6 +1,5 @@
-/* Night Desk — renders pages from window.ND (data.js, or a live catalogue).
-   Vanilla JS, no build step. NDApp.start() is called from js/boot.js after data is ready. */
-window.NDApp = (function () {
+/* Night Desk — renders pages from data.js (example data only). Vanilla JS, no build step. */
+(function () {
   "use strict";
   var started = false;
 
@@ -24,18 +23,16 @@ window.NDApp = (function () {
     adapt: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="8" height="9" rx="2" fill="none" stroke="#B9B9B9" stroke-width="1.4"/><rect x="6" y="5" width="8" height="9" rx="2" fill="#161616" stroke="#14C370" stroke-width="1.4"/></svg>',
     reply: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="#B9B9B9" stroke-width="1.4" stroke-linejoin="round"/></svg>'
   };
-  var stat = function (icon, n, label) { return '<span class="stat">' + ICON[icon] + "<span>" + esc(n) + ' <span class="sr">' + esc(label) + "</span></span></span>"; };
+  var stat = function (icon, n, label) {
+    return '<span class="stat" title="Sample content">' + ICON[icon] + "<span>" + esc(n) + ' <span class="sr">' + esc(label) + " (sample content)</span></span></span>";
+  };
 
   function toolkitCard(t) {
     if (!t) return "";
     var D = window.ND;
     var a = byId(D.contributors, t.author) || unknownPerson(t.author);
     return '<article class="card">' +
-      '<div class="tags"><span class="tag">' + esc(t.practice) + '</span><span class="tag dim">' + esc(t.format) + '</span><span class="tag dim">' + esc(t.sector) + "</span>" +
-      (t.example ? '<span class="tag dim">Example</span>' : "") +
-      (t.status === "personal" ? '<span class="tag dim">Your copy</span>' : (t.status && t.status !== "approved" ? '<span class="tag dim">' + esc(t.status) + "</span>" : "")) +
-      (t.parent ? '<span class="tag dim">Adapted</span>' : "") +
-      "</div>" +
+      '<div class="tags"><span class="tag">' + esc(t.practice) + '</span><span class="tag dim">' + esc(t.format) + '</span><span class="tag dim">Example</span></div>' +
       '<h3><a href="toolkit.html?id=' + esc(t.id) + '">' + esc(t.title) + "</a></h3>" +
       "<p>" + esc(t.summary) + "</p>" +
       '<p class="small muted">By <a class="link" href="contributor.html?id=' + esc(a.id) + '">' + esc(a.name) + "</a>" +
@@ -45,22 +42,17 @@ window.NDApp = (function () {
       stat("lantern", t.lanterns, "lanterns") + stat("adapt", t.adapts, "adaptations") + "</div></article>";
   }
   function insightCard(i) {
-    var D = window.ND;
-    var a = byId(D.contributors, i.author) || unknownPerson(i.author);
-    return '<article class="card"><div class="tags"><span class="tag">' + esc(i.tag) + '</span><span class="tag dim">' + esc(i.read) + " read</span></div>" +
+    var a = person(i.author);
+    return '<article class="card"><div class="tags"><span class="tag">' + esc(i.tag) + '</span><span class="tag dim">' + esc(i.read) + ' read</span><span class="tag dim">Example</span></div>' +
       '<h3><a href="article.html?id=' + esc(i.id) + '">' + esc(i.title) + "</a></h3><p>" + esc(i.excerpt) + "</p>" +
       '<div class="foot-row"><span>' + esc(a.name) + "</span><span>" + fmtDate(i.date) + "</span></div></article>";
   }
   function pubCard(p) {
-    var D = window.ND;
-    var a = byId(D.contributors, p.author) || unknownPerson(p.author);
-    var read = p.fileUrl
-      ? '<a class="link" href="' + esc(p.fileUrl) + '" target="_blank" rel="noopener">Read</a>'
-      : '<a class="link" href="#" aria-disabled="true" data-demo>Read (example)</a>';
-    return '<article class="card"><div class="tags"><span class="tag">' + esc(p.type) + '</span><span class="tag dim">' + esc(p.pages) + " pages</span></div>" +
+    var a = person(p.author);
+    return '<article class="card"><div class="tags"><span class="tag">' + esc(p.type) + '</span><span class="tag dim">' + esc(p.pages) + ' pages</span><span class="tag dim">Example</span></div>' +
       "<h3>" + esc(p.title) + "</h3><p>" + esc(p.summary) + "</p>" +
       '<div class="foot-row"><span>By <a class="link" href="contributor.html?id=' + esc(a.id) + '">' + esc(a.name) + "</a></span><span>" + esc(p.year) + "</span>" +
-      read + "</div></article>";
+      '<span class="link is-inert" aria-disabled="true">Read (example)</span></div></article>';
   }
   function discussionRows(list) {
     var D = window.ND;
@@ -71,9 +63,9 @@ window.NDApp = (function () {
     }).join("") + "</ul>";
   }
   function contributorCard(c, rank) {
-    return '<article class="card"><div class="person"><span class="av" aria-hidden="true">' + esc(c.initials) + "</span><div>" +
-      '<a href="contributor.html?id=' + esc(c.id) + '">' + esc(c.name) + '</a><div class="small muted">' + esc(c.role) + "</div></div></div>" +
-      '<div class="foot-row" style="margin-top:16px"><span>#' + rank + "</span>" + stat("lantern", c.lanterns, "lanterns") + "<span>" + c.contributions + " contributions</span></div></article>";
+    return '<article class="card"><div class="tags"><span class="tag dim">Example</span></div><div class="person"><span class="av" aria-hidden="true">' + esc(c.initials) + "</span><div>" +
+      '<a href="contributor.html?id=' + esc(c.id) + '">' + esc(c.name) + '</a><div class="small muted">' + esc(c.role) + " (example)</div></div></div>" +
+      '<div class="foot-row" style="margin-top:16px"><span>#' + rank + "</span>" + stat("lantern", c.lanterns, "lanterns") + "<span>" + c.contributions + " contributions (example)</span></div></article>";
   }
   var sortByLanterns = function (a, b) { return b.lanterns - a.lanterns; };
 
@@ -130,12 +122,23 @@ window.NDApp = (function () {
 
   var pages = {
     home: function () {
-      var D = window.ND;
-      $("#featured").innerHTML = D.toolkits.slice().sort(sortByLanterns).slice(0, 6).map(toolkitCard).join("");
-      $("#latest-insights").innerHTML = D.insights.slice(0, 3).map(insightCard).join("");
-      $("#home-pubs").innerHTML = D.publications.slice(0, 3).map(pubCard).join("");
-      $("#top-contributors").innerHTML = D.contributors.slice().sort(sortByLanterns).slice(0, 4).map(function (c, i) { return contributorCard(c, i + 1); }).join("");
-      $("#home-discussions").innerHTML = discussionRows(D.discussions.slice(0, 4));
+      var pick = function (ids) {
+        return ids.map(function (id) { return byId(D.toolkits, id); }).filter(Boolean);
+      };
+      var featured = $("#featured");
+      if (featured) featured.innerHTML = pick(["steerco-pack", "pmo-tracker", "board-paper-check"]).map(toolkitCard).join("");
+      var ia = $("#ia-grc");
+      if (ia) ia.innerHTML = D.toolkits.filter(function (t) {
+        return t.practice === "Internal Audit" || t.practice === "GRC";
+      }).slice(0, 3).map(toolkitCard).join("");
+      var insights = $("#latest-insights");
+      if (insights) insights.innerHTML = D.insights.slice(0, 3).map(insightCard).join("");
+      var pubs = $("#home-pubs");
+      if (pubs) pubs.innerHTML = D.publications.slice(0, 3).map(pubCard).join("");
+      var people = $("#top-contributors");
+      if (people) people.innerHTML = D.contributors.slice().sort(sortByLanterns).slice(0, 4).map(function (c, i) { return contributorCard(c, i + 1); }).join("");
+      var talks = $("#home-discussions");
+      if (talks) talks.innerHTML = discussionRows(D.discussions.slice(0, 4));
     },
 
     toolkits: function () {
@@ -196,22 +199,17 @@ window.NDApp = (function () {
       }).join("");
       var versions = t.versions || [{ v: t.version, date: t.updated, note: "Current version." }];
       $("#tk-versions").innerHTML = versions.map(function (v) { return '<li><strong>Version <span class="ver">' + esc(v.v) + '</span></strong> <span class="muted small">· ' + fmtDate(v.date) + "</span><p>" + esc(v.note) + "</p></li>"; }).join("");
-      var contribs = t.contributors || [t.author];
-      $("#tk-contributors").innerHTML = contribs.map(function (id) {
-        var c = byId(D.contributors, id) || unknownPerson(id);
-        return '<li><div class="person"><span class="av" aria-hidden="true">' + esc(c.initials) + '</span><div><a href="contributor.html?id=' + esc(c.id) + '">' + esc(c.name) + '</a><div class="meta">' + esc(c.role) + "</div></div></div></li>";
-      }).join("");
-      var thread = t.thread || (t.id === "steerco-pack" ? D.discussionsOnToolkit : []) || [];
-      $("#tk-thread").innerHTML = thread.length
-        ? thread.map(function (m) {
-          var c = byId(D.contributors, m.who) || unknownPerson(m.who);
-          return '<li><span class="av" aria-hidden="true">' + esc(c.initials) + '</span><div><a class="link" href="contributor.html?id=' + esc(c.id) + '">' + esc(c.name) + '</a> <span class="when">· ' + fmtStamp(m.when) + "</span><p>" + esc(m.text) + "</p></div></li>";
-        }).join("")
-        : '<li><p class="muted">No discussion yet on this toolkit' + (D.live ? "." : " (example).") + "</p></li>";
-      $("#tk-meta").innerHTML = "<dt>Version</dt><dd>" + esc(t.version) + "</dd><dt>Last updated</dt><dd>" + fmtDate(t.updated) + "</dd><dt>Licence</dt><dd>" + esc(t.licence) + "</dd><dt>Author</dt><dd><a class=\"link\" href=\"contributor.html?id=" + esc(a.id) + "\">" + esc(a.name) + "</a></dd><dt>Lanterns</dt><dd id=\"tk-lantern-count\">" + t.lanterns + "</dd><dt>Adaptations</dt><dd id=\"tk-adapt-count\">" + t.adapts + "</dd>";
+      $("#tk-contributors").innerHTML = t.contributors.map(function (id) { var c = person(id); return '<li><div class="person"><span class="av" aria-hidden="true">' + esc(c.initials) + '</span><div><a href="contributor.html?id=' + esc(c.id) + '">' + esc(c.name) + '</a><div class="meta">' + esc(c.role) + "</div></div></div></li>"; }).join("");
+      $("#tk-thread").innerHTML = (t.id === "steerco-pack" ? D.discussionsOnToolkit : []).map(function (m) { var c = person(m.who); return '<li><span class="av" aria-hidden="true">' + esc(c.initials) + '</span><div><a class="link" href="contributor.html?id=' + esc(c.id) + '">' + esc(c.name) + '</a> <span class="when">· ' + fmtStamp(m.when) + "</span><p>" + esc(m.text) + "</p></div></li>"; }).join("") || '<li><p class="muted">No discussion yet on this toolkit (example).</p></li>';
+      $("#tk-meta").innerHTML = "<dt>Version</dt><dd>" + esc(t.version) + "</dd><dt>Last updated</dt><dd>" + fmtDate(t.updated) + "</dd><dt>Licence</dt><dd>" + esc(t.licence) + "</dd><dt>Author</dt><dd><a class=\"link\" href=\"contributor.html?id=" + esc(a.id) + "\">" + esc(a.name) + "</a></dd><dt>Lanterns</dt><dd>" + t.lanterns + ' <span class="muted">(sample)</span></dd><dt>Adaptations</dt><dd>' + t.adapts + ' <span class="muted">(sample)</span></dd>';
       $("#tk-licence").textContent = t.licence;
-      var related = (t.related || []).map(function (id) { return byId(D.toolkits, id); }).filter(Boolean);
-      $("#tk-related").innerHTML = related.map(toolkitCard).join("");
+      $("#tk-related").innerHTML = t.related.map(function (id) { return toolkitCard(byId(D.toolkits, id)); }).join("");
+      var discuss = $("#tk-discuss-link");
+      if (discuss) {
+        discuss.href = "https://github.com/darkknight03690-ship-it/darknight-hub/issues/new?title=" +
+          encodeURIComponent("Toolkit: " + t.title) +
+          "&body=" + encodeURIComponent("Issues are public. Do not include client-confidential material.\n\nToolkit: " + t.title + "\n\nComment:\n");
+      }
     },
 
     insights: function () {
@@ -360,19 +358,9 @@ window.NDApp = (function () {
     }
   };
 
-  function start() {
-    if (started) return;
-    started = true;
-    document.addEventListener("click", function (e) {
-      var demo = e.target.closest("[data-demo]");
-      if (demo) { e.preventDefault(); var n = document.getElementById("demo-note"); if (n) { n.hidden = false; n.focus(); } }
-    });
-    var mb = $(".menu-btn");
-    if (mb) mb.addEventListener("click", function () { var l = $(".nav-links"); var open = l.classList.toggle("open"); mb.setAttribute("aria-expanded", String(open)); });
-
-    var page = document.body.getAttribute("data-page");
-    if (pages[page]) pages[page]();
-  }
+  /* ---------- shell behaviour ---------- */
+  var mb = $(".menu-btn");
+  if (mb) mb.addEventListener("click", function () { var l = $(".nav-links"); var open = l.classList.toggle("open"); mb.setAttribute("aria-expanded", String(open)); });
 
   return { start: start, toolkitCard: toolkitCard, fmtDate: fmtDate, esc: esc };
 })();
