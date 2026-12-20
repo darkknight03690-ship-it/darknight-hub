@@ -17,6 +17,10 @@
   var unknownPerson = function (id) {
     return { id: id || "unknown", name: "Unknown member", role: "Member", base: "", initials: "?", bio: "", practices: [], lanterns: 0, contributions: 0, joined: "", seed: 1 };
   };
+  var person = function (id) {
+    var D = window.ND;
+    return (D && byId(D.contributors, id)) || unknownPerson(id);
+  };
 
   var ICON = {
     lantern: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1.5h4M8 1.5v1.5" stroke="#14C370" stroke-width="1.4" stroke-linecap="round"/><rect x="4" y="3.5" width="8" height="9" rx="2.5" fill="none" stroke="#14C370" stroke-width="1.4"/><path d="M8 6.2c1 1.1 1.2 2 0 3.6-1.2-1.6-1-2.5 0-3.6z" fill="#14C370"/><path d="M5.5 14.5h5" stroke="#14C370" stroke-width="1.4" stroke-linecap="round"/></svg>',
@@ -122,6 +126,7 @@
 
   var pages = {
     home: function () {
+      var D = window.ND;
       var pick = function (ids) {
         return ids.map(function (id) { return byId(D.toolkits, id); }).filter(Boolean);
       };
@@ -358,9 +363,17 @@
     }
   };
 
+  function start() {
+    if (started) return;
+    started = true;
+    var page = document.body.getAttribute("data-page");
+    if (pages[page]) pages[page]();
+  }
+
   /* ---------- shell behaviour ---------- */
   var mb = $(".menu-btn");
   if (mb) mb.addEventListener("click", function () { var l = $(".nav-links"); var open = l.classList.toggle("open"); mb.setAttribute("aria-expanded", String(open)); });
 
-  return { start: start, toolkitCard: toolkitCard, fmtDate: fmtDate, esc: esc };
+  window.NDApp = { start: start, toolkitCard: toolkitCard, fmtDate: fmtDate, esc: esc };
+  start();
 })();
