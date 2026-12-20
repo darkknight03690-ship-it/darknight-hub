@@ -87,6 +87,8 @@ Alternatively, in the dashboard **SQL Editor**, paste and run `supabase/migratio
 
 `supabase/seed.sql` is **example content only** (fictional people, toolkits, dates and counts). Use it on a throwaway project or local stack (`supabase db reset`), not on a live community with real members.
 
+Local startup and resets load `seed.sql` followed by `seed_social.sql`.
+
 ## 7. Promote the first admin
 
 After you sign in on the site once (so `auth.users` and `profiles` exist), run in **SQL Editor**:
