@@ -4,10 +4,8 @@
 node_modules/
 supabase/.temp/
 supabase/.branches/
-.supabase/
 test-results/
 playwright-report/
 blob-report/
-tmp/
+.supabase/
 *.log
-.vercel
