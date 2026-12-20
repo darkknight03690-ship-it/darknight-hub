@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
-const ART = "/opt/cursor/artifacts/join";
+const ART = process.env.JOIN_E2E_ART || "test-results/join-e2e";
 mkdirSync(ART, { recursive: true });
 
 test.describe("data-demo sweep D1–D7", function () {

@@ -51,7 +51,7 @@ Set these on the Vercel project and in `.env.local` for development. Values neve
 | `MAIL_FROM` | From address the provider accepts |
 | `RESEND_API_KEY` | Only if `MAIL_DRIVER=resend` |
 | `MAIL_HOST` / `MAIL_PORT` | Only if `MAIL_DRIVER=smtp` |
-| `JOIN_CORS_ORIGINS` | Extra origins; `https://darknight.online` and localhost are already allowed |
+| `JOIN_CORS_ORIGINS` | Extra origins; `https://darknight.online`, `https://darkknight03690-ship-it.github.io` and localhost are already allowed |
 | `JOIN_RATE_IP_MAX` | Optional, default 8 / window |
 | `JOIN_RATE_EMAIL_MAX` | Optional, default 3 / window |
 | `JOIN_RATE_WINDOW_SECONDS` | Optional, default 3600 |
@@ -64,6 +64,8 @@ Set these on the Vercel project and in `.env.local` for development. Values neve
 
 Equivalent to `supabase start` plus `vercel dev`, without creating a Vercel project:
 
+Use two terminals. The API process stays in the foreground. Do not use `python3 -m http.server` — it binds every interface and would serve `.env.local`.
+
 ```bash
 npm install
 # If Docker works:
@@ -71,10 +73,14 @@ npm install
 #   JOIN_STORE=supabase MAIL_DRIVER=smtp MAIL_HOST=127.0.0.1 MAIL_PORT=54325 \
 #     SUPABASE_URL=http://127.0.0.1:54321 \
 #     SUPABASE_SERVICE_ROLE_KEY=<local-service-role> \
-#     node scripts/join-dev-server.mjs
-# This environment has no Docker daemon, so the committed default is PGlite + in-memory mail:
-JOIN_TEST_MODE=1 JOIN_STORE=pglite MAIL_DRIVER=memory JOIN_API_PORT=3001 node scripts/join-dev-server.mjs
-python3 -m http.server 8000
+#     npm run dev:api
+# This environment has no Docker daemon, so the committed default is PGlite + in-memory mail.
+
+# Terminal 1 — API (127.0.0.1:3001)
+JOIN_TEST_MODE=1 JOIN_STORE=pglite MAIL_DRIVER=memory JOIN_API_PORT=3001 npm run dev:api
+
+# Terminal 2 — site (127.0.0.1:8000, denies dotfiles and node_modules)
+npm run dev:site
 ```
 
 Open `http://127.0.0.1:8000/#join`. `join.js` uses `http://127.0.0.1:3001` when the hostname is localhost and `apiBase` is empty.
@@ -135,7 +141,7 @@ If PR #8 has already been pushed to the same project, this migration is additive
 Pick one:
 
 - **Resend (preferred for production).** Create a free account at [resend.com](https://resend.com). Verify a from-address. Put `RESEND_API_KEY` and `MAIL_FROM` on Vercel. Set `MAIL_DRIVER=resend`. Stay on the free 3,000 / month plan.
-- **SMTP.** Any mailbox Ankit already owns. Set `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`, `MAIL_DRIVER=smtp`. This adapter sends unauthenticated SMTP, which is what Mailpit expects. A production SMTP server that requires AUTH is not wired; that would be a follow-up.
+- **SMTP.** Local Mailpit only (`MAIL_HOST=127.0.0.1`). The adapter is unauthenticated and has no TLS. Remote SMTP is refused unless `MAIL_SMTP_ALLOW_REMOTE=1`. Production mail should use Resend.
 
 Do not create the Resend account from this agent.
 
@@ -144,11 +150,12 @@ Do not create the Resend account from this agent.
 ```js
 window.ND_JOIN = {
   apiBase: "https://YOUR-PROJECT.vercel.app",
+  joinForm: true,
   githubNewIssue: "https://github.com/darkknight03690-ship-it/darknight-hub/issues/new?title=Join%20the%20desk&body=..."
 };
 ```
 
-Commit that origin (not a secret) when the API is live. Until then, production Pages with an empty `apiBase` falls back to a prefilled GitHub issue, which is the interim path that works with no provider accounts.
+Commit that origin (not a secret) when the API is live. Until then, production Pages with an empty `apiBase` falls back to a prefilled GitHub issue, which is the interim path that works with no provider accounts. Confirm and unsubscribe pages still need `apiBase` once mail has gone out.
 
 ### 4. DNS / routing
 
@@ -159,14 +166,15 @@ Commit that origin (not a secret) when the API is live. Until then, production P
 
 GitHub Pages continues to serve `darknight.online`. Do not point the apex at Vercel.
 
-CORS already allows `https://darknight.online` and localhost. If a `www` host is added later, it is already on the allow-list.
+CORS already allows `https://darknight.online`, `https://darkknight03690-ship-it.github.io`, and localhost. If a `www` host is added later, it is already on the allow-list.
 
 ## Rollback
 
-1. Set `apiBase: ""` in `join-config.js` and merge that to `main`. Pages immediately stops calling Vercel; the GitHub issue fallback remains.
-2. On Vercel: pause or delete the project, or remove env vars so the API returns 503.
-3. On Supabase: the rows stay until Ankit deletes them. To stop processing, do not drop the tables from a Pages-only rollback; just disconnect `apiBase`.
-4. Mail: revoke the Resend API key if mail must stop.
+1. Keep `apiBase` pointing at the live API. Clearing it breaks confirmation and unsubscribe links already in inboxes.
+2. Set `joinForm: false` in `join-config.js` and merge that to `main`. The public join form then falls back to the GitHub issue and stops posting new signups. Confirm and unsubscribe still call the API.
+3. On Vercel: pause the project or remove env vars so new API writes return 503 only after existing confirm/unsubscribe traffic can stop.
+4. On Supabase: the rows stay until Ankit deletes them. Do not drop the tables from a Pages-only rollback.
+5. Mail: revoke the Resend API key if mail must stop.
 
 ## Admin export
 

@@ -18,6 +18,11 @@
     return config().githubNewIssue || "";
   }
 
+  function joinFormEnabled() {
+    var c = config();
+    return c.joinForm !== false && c.joinEnabled !== false;
+  }
+
   function validEmail(value) {
     var v = String(value || "").trim();
     if (!v || v.length > 254) return false;
@@ -105,7 +110,7 @@
         setStatus(box, form, "ok", "Check your inbox to confirm you are on the desk.", false);
         return;
       }
-      if (!base) {
+      if (!base || !joinFormEnabled()) {
         var issue = githubIssue();
         if (issue) {
           location.href = issue;
@@ -179,30 +184,56 @@
     }
     var base = apiBase();
     var path = box.getAttribute("data-endpoint") || "/api/confirm";
+    var isUnsub = path.indexOf("unsubscribe") !== -1;
     if (!base) {
       box.hidden = false;
       box.className = "join-status is-err";
       box.textContent = "Join is not configured on this host.";
       return;
     }
-    box.hidden = false;
-    box.textContent = "Confirming…";
-    fetch(base + path, {
-      method: "POST",
-      headers: { "Accept": "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ token: token })
-    }).then(function (res) {
-      return res.json().then(function (data) { return { res: res, data: data }; }).catch(function () {
-        return { res: res, data: {} };
-      });
-    }).then(function (out) {
+    function applyResult(out) {
       var data = out.data || {};
-      var code = data.code || (out.res.ok ? "confirmed" : "error");
+      var code = data.code || (out.res.ok ? (isUnsub ? "unsubscribed" : "confirmed") : "error");
       box.className = "join-status " + (out.res.ok ? "is-ok" : "is-err");
       box.textContent = data.message || messages[code] || messages.error;
-    }).catch(function () {
-      box.className = "join-status is-err";
-      box.textContent = messages.error;
+    }
+    function postToken() {
+      return fetch(base + path, {
+        method: "POST",
+        headers: { "Accept": "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ token: token })
+      }).then(function (res) {
+        return res.json().then(function (data) { return { res: res, data: data }; }).catch(function () {
+          return { res: res, data: {} };
+        });
+      }).then(applyResult).catch(function () {
+        box.className = "join-status is-err";
+        box.textContent = messages.error;
+      });
+    }
+    if (isUnsub) {
+      box.hidden = false;
+      box.textContent = "Working…";
+      postToken();
+      return;
+    }
+    box.hidden = false;
+    box.className = "join-status";
+    box.textContent = "";
+    var prompt = document.createElement("p");
+    prompt.textContent = "Confirm this is your email to join the desk.";
+    box.appendChild(prompt);
+    var btn = document.getElementById("confirm-btn") || document.createElement("button");
+    btn.id = "confirm-btn";
+    btn.type = "button";
+    btn.className = "btn";
+    btn.hidden = false;
+    btn.textContent = "Confirm I am on the desk";
+    if (!btn.parentNode) box.appendChild(btn);
+    btn.addEventListener("click", function () {
+      btn.disabled = true;
+      box.textContent = "Confirming…";
+      postToken();
     });
   }
 

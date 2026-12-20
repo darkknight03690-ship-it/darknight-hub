@@ -35,7 +35,7 @@ create index desk_join_rate_lookup_idx
   on public.desk_join_rate_events (key_type, key_hash, created_at desc);
 
 comment on table public.desk_signups is
-  'Night Desk join list. Emails are collected only after a confirmation token is used.';
+  'Night Desk join list. A pending row is written on submit; status becomes confirmed after the token is used.';
 comment on column public.desk_signups.email_norm is
   'Lower-cased, trimmed email used for uniqueness. Do not expose existence to the public API.';
 comment on table public.desk_join_rate_events is

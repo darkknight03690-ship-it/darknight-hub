@@ -9,7 +9,6 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: "http://127.0.0.1:8000",
-    channel: "chrome",
     trace: "off"
   },
   webServer: [
@@ -20,7 +19,7 @@ export default defineConfig({
       timeout: 30000
     },
     {
-      command: "python3 -m http.server 8000",
+      command: "node scripts/join-site-server.mjs",
       url: "http://127.0.0.1:8000",
       reuseExistingServer: true,
       timeout: 15000
