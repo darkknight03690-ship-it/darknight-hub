@@ -196,6 +196,7 @@
       var code = data.code || (out.res.ok ? (isUnsub ? "unsubscribed" : "confirmed") : "error");
       box.className = "join-status " + (out.res.ok ? "is-ok" : "is-err");
       box.textContent = data.message || messages[code] || messages.error;
+      return !!(out.res && out.res.ok);
     }
     function postToken() {
       return fetch(base + path, {
@@ -209,6 +210,7 @@
       }).then(applyResult).catch(function () {
         box.className = "join-status is-err";
         box.textContent = messages.error;
+        return false;
       });
     }
     if (isUnsub) {
@@ -233,7 +235,9 @@
     btn.addEventListener("click", function () {
       btn.disabled = true;
       box.textContent = "Confirming…";
-      postToken();
+      postToken().then(function (ok) {
+        if (!ok) btn.disabled = false;
+      });
     });
   }
 

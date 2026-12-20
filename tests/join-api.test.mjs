@@ -222,6 +222,55 @@ test("apostrophe local-part is accepted", async function () {
   assert.equal((await store.listSignups())[0].email_norm, "o'brien@example.com");
 });
 
+test("admin export module resolves vercel-entry from api/admin", async function () {
+  await assert.doesNotReject(function () {
+    return import("../api/admin/export.js");
+  });
+});
+
+test("missing supabase credentials throw a not-configured error", async function () {
+  const { createSupabaseStore } = await import("../lib/join/store.js");
+  const prevUrl = process.env.SUPABASE_URL;
+  const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  try {
+    assert.throws(function () { createSupabaseStore(); }, /not configured/);
+  } finally {
+    if (prevUrl == null) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = prevUrl;
+    if (prevKey == null) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
+  }
+});
+
+test("already-blocked joins do not keep inserting rate events", async function () {
+  const { store, handlers } = await setup();
+  const prevEmail = process.env.JOIN_RATE_EMAIL_MAX;
+  const prevIp = process.env.JOIN_RATE_IP_MAX;
+  process.env.JOIN_RATE_EMAIL_MAX = "1";
+  process.env.JOIN_RATE_IP_MAX = "50";
+  try {
+    const payload = {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.40" },
+      body: JSON.stringify({ email: "blocked@example.com" })
+    };
+    const first = await handlers.handleJoin(req("/api/join", payload));
+    assert.equal(first.status, 200);
+    const second = await handlers.handleJoin(req("/api/join", payload));
+    assert.equal(second.status, 429);
+    const before = await store._db.query("select count(*)::int as n from public.desk_join_rate_events");
+    await handlers.handleJoin(req("/api/join", payload));
+    await handlers.handleJoin(req("/api/join", payload));
+    const after = await store._db.query("select count(*)::int as n from public.desk_join_rate_events");
+    assert.equal(after.rows[0].n, before.rows[0].n);
+  } finally {
+    process.env.JOIN_RATE_EMAIL_MAX = prevEmail;
+    process.env.JOIN_RATE_IP_MAX = prevIp;
+  }
+});
+
 test("createMailer requires MAIL_DRIVER outside test mode", async function () {
   const { createMailer } = await import("../lib/join/mailer.js");
   const prevDriver = process.env.MAIL_DRIVER;

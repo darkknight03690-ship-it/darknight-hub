@@ -375,5 +375,14 @@
   if (mb) mb.addEventListener("click", function () { var l = $(".nav-links"); var open = l.classList.toggle("open"); mb.setAttribute("aria-expanded", String(open)); });
 
   window.NDApp = { start: start, toolkitCard: toolkitCard, fmtDate: fmtDate, esc: esc };
-  start();
+
+  function autoStart() {
+    if (window.__ND_MODULE_OK) return;
+    start();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", autoStart);
+  } else {
+    autoStart();
+  }
 })();

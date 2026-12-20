@@ -35,7 +35,14 @@ function denied(rel) {
 }
 
 const server = createServer(function (req, res) {
-  const raw = decodeURIComponent((req.url || "/").split("?")[0]);
+  let raw;
+  try {
+    raw = decodeURIComponent((req.url || "/").split("?")[0]);
+  } catch {
+    res.statusCode = 400;
+    res.end("Bad request");
+    return;
+  }
   let rel = normalize(raw).replace(/^(\.\.[/\\])+/, "").replace(/^[/\\]+/, "");
   if (!rel || rel.endsWith(sep)) rel = join(rel, "index.html");
   if (denied(rel)) {
