@@ -9,12 +9,40 @@
   var stars = [];
   var w = 0, h = 0, progress = 0;
 
+  function viewSize() {
+    var vv = window.visualViewport;
+    return {
+      w: (vv && vv.width) || window.innerWidth,
+      h: (vv && vv.height) || window.innerHeight
+    };
+  }
+
+  function dockH() {
+    var dock = document.querySelector(".dock");
+    if (!dock) return 0;
+    var cs = window.getComputedStyle(dock);
+    if (cs.display === "none" || cs.position !== "fixed") return 0;
+    return dock.getBoundingClientRect().height || 0;
+  }
+
+  function clearBottom() {
+    return viewSize().h - dockH();
+  }
+
+  function visibleAboveDock(el) {
+    var r = el.getBoundingClientRect();
+    var bot = clearBottom();
+    return Math.max(0, Math.min(r.bottom, bot) - Math.max(r.top, 0));
+  }
+
   function resize() {
     if (!canvas) return;
-    w = canvas.width = window.innerWidth * (window.devicePixelRatio || 1);
-    h = canvas.height = window.innerHeight * (window.devicePixelRatio || 1);
+    var vs = viewSize();
+    var dpr = window.devicePixelRatio || 1;
     canvas.style.width = "100%";
     canvas.style.height = "100%";
+    w = canvas.width = Math.round((canvas.clientWidth || vs.w) * dpr);
+    h = canvas.height = Math.round((canvas.clientHeight || vs.h) * dpr);
     if (!stars.length) {
       for (var i = 0; i < 80; i++) stars.push({ x: Math.random(), y: Math.random(), r: Math.random() });
     }
@@ -24,7 +52,8 @@
     if (!ctx) return;
     ctx.clearRect(0, 0, w, h);
     var dpr = window.devicePixelRatio || 1;
-    var n = reduce ? 3 : 1 + Math.floor(progress * 22);
+    var cap = viewSize().w < 768 ? 10 : 22;
+    var n = reduce ? 3 : 1 + Math.floor(progress * cap);
     ctx.fillStyle = "rgba(255,255,255,0.35)";
     for (var s = 0; s < stars.length; s++) {
       var st = stars[s];
@@ -57,7 +86,7 @@
     progress = Math.min(Math.max(window.scrollY / max, 0), 1);
     if (!reduce) document.documentElement.style.setProperty("--dawn", progress.toFixed(3));
     var scenes = document.querySelectorAll(".scene");
-    var mid = window.innerHeight * 0.42;
+    var mid = clearBottom() * 0.42;
     var active = null;
     for (var i = 0; i < scenes.length; i++) {
       var r = scenes[i].getBoundingClientRect();
@@ -111,19 +140,28 @@
     if (reduce) return;
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) {
+        if (en.isIntersecting || en.intersectionRatio > 0 || en.boundingClientRect.top < clearBottom()) {
           en.target.classList.add("nd-in");
           io.unobserve(en.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: [0, 0.01, 0.08], rootMargin: "16% 0px 16% 0px" });
     var els = document.querySelectorAll(".lp-block, .scene, .snip");
+    function revealPending() {
+      for (var i = 0; i < els.length; i++) {
+        if (els[i].classList.contains("nd-in")) continue;
+        if (els[i].getBoundingClientRect().top < clearBottom()) {
+          els[i].classList.add("nd-in");
+          io.unobserve(els[i]);
+        }
+      }
+    }
     for (var i = 0; i < els.length; i++) {
       els[i].classList.add("lp-reveal");
-      var r = els[i].getBoundingClientRect();
-      if (r.top < window.innerHeight) els[i].classList.add("nd-in");
+      if (els[i].getBoundingClientRect().top < clearBottom()) els[i].classList.add("nd-in");
       else io.observe(els[i]);
     }
+    window.addEventListener("scroll", revealPending, { passive: true });
   }
 
   function grids() {
@@ -143,17 +181,41 @@
       for (var i = 0; i < nodes.length; i++) nodes[i].classList.add("is-play");
       return;
     }
+    function shouldPlay(el) {
+      var r = el.getBoundingClientRect();
+      if (r.bottom <= 0) return true;
+      var bits = el.querySelectorAll(".type-line, .bubble, .feed li, .slide, .found, .flame, .diff .add, .snip-commits li, .snip-grid, .snip-checks li");
+      if (!bits.length) return visibleAboveDock(el) >= 48;
+      for (var b = 0; b < bits.length; b++) {
+        if (visibleAboveDock(bits[b]) > 12) return true;
+      }
+      return false;
+    }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
+        if (!shouldPlay(en.target)) return;
         en.target.classList.add("is-play");
         io.unobserve(en.target);
       });
-    }, { threshold: 0.28 });
-    for (var j = 0; j < nodes.length; j++) io.observe(nodes[j]);
+    }, { threshold: [0, 0.01, 0.08, 0.2, 0.4, 0.6], rootMargin: "0px 0px 0px 0px" });
+    function playPending() {
+      for (var j = 0; j < nodes.length; j++) {
+        if (nodes[j].classList.contains("is-play")) continue;
+        if (shouldPlay(nodes[j])) {
+          nodes[j].classList.add("is-play");
+          io.unobserve(nodes[j]);
+        }
+      }
+    }
+    for (var j = 0; j < nodes.length; j++) {
+      if (shouldPlay(nodes[j])) nodes[j].classList.add("is-play");
+      else io.observe(nodes[j]);
+    }
+    window.addEventListener("scroll", playPending, { passive: true });
   }
 
   function parallax() {
+    if (!fine) return;
     var nodes = document.querySelectorAll(".snip.is-play .snip-body");
     var mid = window.innerHeight / 2;
     for (var i = 0; i < nodes.length; i++) {
@@ -186,4 +248,7 @@
   draw();
   window.addEventListener("resize", function () { resize(); draw(); }, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () { resize(); draw(); }, { passive: true });
+  }
 })();
