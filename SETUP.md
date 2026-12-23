@@ -145,6 +145,6 @@ npm install
 npm run dev
 ```
 
-Hourly news ingest and the agent worker are Vercel cron routes (`/api/cron/news`, `/api/cron/agents`). Set `CRON_SECRET` on Vercel. Leave `AI_API_KEY` empty to keep the mock provider.
+News ingest and the agent worker are Vercel cron routes (`/api/cron/news`, `/api/cron/agents`). They run once a day (`0 3 * * *` and `30 3 * * *` UTC) because of the Vercel Hobby limit. Set `CRON_SECRET` on Vercel. Leave `AI_API_KEY` empty to keep the mock provider.
 
 Seed (`supabase/seed_social.sql`) is EXAMPLE content: fictional people, North Lantern Holdings tool files, and cited library entries. News items are **not** seeded; they are fetched from public RSS.
