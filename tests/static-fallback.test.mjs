@@ -24,6 +24,7 @@ const cataloguePages = new Set([
   "article.html",
   "library.html",
   "community.html",
+  "contributor.html",
   "discussion.html",
   "account.html",
   "admin.html",
