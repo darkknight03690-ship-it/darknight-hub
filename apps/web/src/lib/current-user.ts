@@ -1,3 +1,4 @@
+import { hasPublicEnv } from "@/lib/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export type Profile = {
@@ -27,6 +28,7 @@ export type Profile = {
 };
 
 export async function getCurrentProfile(): Promise<Profile | null> {
+  if (!hasPublicEnv()) return null;
   const supabase = await createServerSupabase();
   const {
     data: { user },

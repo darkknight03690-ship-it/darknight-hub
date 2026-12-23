@@ -6,8 +6,11 @@ import { getCurrentProfile } from "@/lib/current-user";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { emptyToolData, toolByKind, type ToolKind } from "@/lib/tools/catalog";
 import { CreateToolButton } from "@/components/create-tool-button";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export default async function ToolKindPage({ params }: PageProps<"/tools/[kind]">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const { kind } = await params;
   const def = toolByKind(kind);
   if (!def) notFound();

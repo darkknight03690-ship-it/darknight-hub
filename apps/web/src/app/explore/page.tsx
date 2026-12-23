@@ -7,10 +7,13 @@ import { getCurrentProfile } from "@/lib/current-user";
 import { pageMeta } from "@/lib/meta";
 import { mapPost, POST_SELECT } from "@/lib/posts";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export const metadata = pageMeta("For you", "Ranked notes from the desk so you can reuse a pack instead of starting from a blank slide.");
 
 export default async function ExplorePage({ searchParams }: PageProps<"/explore">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const me = await getCurrentProfile();
   const sp = await searchParams;
   const before = typeof sp.before === "string" ? sp.before : null;

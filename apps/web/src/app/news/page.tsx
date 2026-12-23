@@ -4,8 +4,11 @@ import { Button } from "@/components/ui/button";
 import { getCurrentProfile } from "@/lib/current-user";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { RefreshNewsButton } from "@/components/refresh-news-button";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export default async function NewsPage({ searchParams }: PageProps<"/news">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const me = await getCurrentProfile();
   const sp = await searchParams;
   const region = typeof sp.region === "string" ? sp.region : "ksa";

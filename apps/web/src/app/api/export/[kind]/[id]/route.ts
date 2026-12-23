@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { exportDocx, exportPdf, exportXlsx } from "@/lib/tools/export";
 import { TOOL_KINDS, type ToolKind } from "@/lib/tools/catalog";
+import { unconfiguredJson } from "@/lib/api";
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ kind: string; id: string }> },
 ) {
+  const unconfigured = unconfiguredJson();
+  if (unconfigured) return unconfigured;
   const { kind, id } = await context.params;
   if (!TOOL_KINDS.includes(kind as ToolKind)) {
     return NextResponse.json({ error: "Unknown tool" }, { status: 404 });

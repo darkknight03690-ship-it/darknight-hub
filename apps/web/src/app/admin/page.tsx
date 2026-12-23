@@ -2,8 +2,11 @@ import { redirect } from "next/navigation";
 import { DeskShell } from "@/components/desk-shell";
 import { getCurrentProfile } from "@/lib/current-user";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export default async function AdminPage() {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const me = await getCurrentProfile();
   if (!me) redirect("/login");
   if (me.app_role !== "admin") redirect("/home");

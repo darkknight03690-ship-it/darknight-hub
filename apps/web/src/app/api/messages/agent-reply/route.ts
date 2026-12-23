@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { jsonError, readJson } from "@/lib/api";
+import { jsonError, readJson, unconfiguredJson } from "@/lib/api";
 import { processAgentJob } from "@/lib/agents/run";
 import { createServerSupabase, createServiceSupabase } from "@/lib/supabase/server";
 import { z } from "zod";
@@ -10,6 +10,8 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  const unconfigured = unconfiguredJson();
+  if (unconfigured) return unconfigured;
   const supabase = await createServerSupabase();
   const {
     data: { user },

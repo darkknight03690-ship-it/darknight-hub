@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { hasPublicEnv, UNCONFIGURED_MESSAGE } from "@/lib/env";
 
 const SECRETISH = /service_role|SUPABASE_|AI_API_KEY|Bearer\s+[A-Za-z0-9._-]+|sk-[A-Za-z0-9]+/gi;
 
@@ -21,6 +22,11 @@ export function publicErrorMessage(error: unknown, fallback = "Something went wr
     return cleaned.slice(0, 280) || fallback;
   }
   return fallback;
+}
+
+export function unconfiguredJson() {
+  if (hasPublicEnv()) return null;
+  return NextResponse.json({ error: UNCONFIGURED_MESSAGE }, { status: 503 });
 }
 
 export function jsonError(error: unknown, status = 400) {

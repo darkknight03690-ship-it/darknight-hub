@@ -4,8 +4,11 @@ import { getCurrentProfile } from "@/lib/current-user";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { InstallAppButton } from "@/components/install-app-button";
 import { SandboxFrame } from "@/components/sandbox-frame";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export default async function AppDetailPage({ params }: PageProps<"/apps/[slug]">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const { slug } = await params;
   const me = await getCurrentProfile();
   const supabase = await createServerSupabase();

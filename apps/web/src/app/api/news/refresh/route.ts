@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { ingestFeeds } from "@/lib/news/ingest";
 import { createServerSupabase, createServiceSupabase } from "@/lib/supabase/server";
+import { unconfiguredJson } from "@/lib/api";
 
 export async function POST() {
+  const unconfigured = unconfiguredJson();
+  if (unconfigured) return unconfigured;
   try {
     let client;
     try {

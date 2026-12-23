@@ -5,8 +5,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { getCurrentProfile } from "@/lib/current-user";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { RunAgentButton } from "@/components/run-agent-button";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export default async function AgentPage({ params }: PageProps<"/agents/[id]">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const { id } = await params;
   const me = await getCurrentProfile();
   const supabase = await createServerSupabase();
