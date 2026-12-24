@@ -79,7 +79,7 @@
       "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": []
+      "sql_paths": ["./seed.sql", "./seed_social.sql"]
     },
 
     "network_restrictions": {
@@ -100,7 +100,7 @@
   },
 
   "realtime": {
-    "enabled": false,
+    "enabled": true,
     // Bind realtime via either IPv4 or IPv6. (default: IPv4)
     // "ip_version": "IPv6",
     // The maximum length in bytes of HTTP request headers. (default: 4096)

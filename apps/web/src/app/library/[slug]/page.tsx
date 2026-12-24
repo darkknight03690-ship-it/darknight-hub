@@ -9,10 +9,13 @@ import { mapPost, POST_SELECT } from "@/lib/posts";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { toolByKind } from "@/lib/tools/catalog";
 import { SaveLibraryButton } from "@/components/save-library-button";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 type BodyBlock = { kind: "cited" | "placeholder"; text: string; source_name: string; source_url: string };
 
 export default async function LibraryItemPage({ params }: PageProps<"/library/[slug]">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const { slug } = await params;
   const me = await getCurrentProfile();
   const supabase = await createServerSupabase();

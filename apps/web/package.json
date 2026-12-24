@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:unconfigured": "node scripts/check-unconfigured-routes.mjs",
     "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {

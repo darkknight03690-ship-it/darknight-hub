@@ -17,10 +17,11 @@ SELECT ok(
 SET ROLE anon;
 SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
 
-SELECT is(
-  (SELECT count(*) FROM public.desk_signups),
-  0::bigint,
-  'anon cannot read desk_signups via RLS'
+SELECT throws_ok(
+  $$SELECT count(*) FROM public.desk_signups$$,
+  '42501',
+  NULL,
+  'anon cannot read desk_signups'
 );
 
 SELECT throws_ok(

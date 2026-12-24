@@ -4,8 +4,11 @@ import { PostCard } from "@/components/post-card";
 import { getCurrentProfile } from "@/lib/current-user";
 import { mapPost, POST_SELECT } from "@/lib/posts";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export default async function BookmarksPage() {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const me = await getCurrentProfile();
   if (!me) redirect("/login");
   const supabase = await createServerSupabase();

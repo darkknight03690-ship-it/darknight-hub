@@ -5,8 +5,11 @@ import { PostCard } from "@/components/post-card";
 import { getCurrentProfile } from "@/lib/current-user";
 import { mapPost, POST_SELECT } from "@/lib/posts";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export default async function NewsItemPage({ params }: PageProps<"/news/[id]">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const { id } = await params;
   const me = await getCurrentProfile();
   const supabase = await createServerSupabase();

@@ -8,10 +8,13 @@ import { getCurrentProfile } from "@/lib/current-user";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { pageMeta } from "@/lib/meta";
 import { route } from "@/lib/route";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export const metadata = pageMeta("Find a peer", "Search people, packs, news and the library before you rebuild a slide.");
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const me = await getCurrentProfile();
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";

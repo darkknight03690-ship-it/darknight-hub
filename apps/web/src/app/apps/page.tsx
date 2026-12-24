@@ -3,8 +3,11 @@ import { DeskShell } from "@/components/desk-shell";
 import { Button } from "@/components/ui/button";
 import { getCurrentProfile } from "@/lib/current-user";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export default async function AppsPage() {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const me = await getCurrentProfile();
   const supabase = await createServerSupabase();
   const { data: apps } = await supabase

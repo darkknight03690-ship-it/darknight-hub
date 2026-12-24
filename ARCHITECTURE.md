@@ -29,7 +29,7 @@ Browser clients use the anon key. RLS is on every table. Cron and RSS ingest use
 
 ## Jobs
 
-Vercel cron (`apps/web/vercel.json`): hourly news ingest, agents every 15 minutes. `CRON_SECRET` is checked when set. A no-op Edge Function stub lives at `supabase/functions/agent-worker` so the worker can move off Next later.
+Vercel cron (`apps/web/vercel.json`): news ingest and the agent worker each run once a day (`0 3 * * *` and `30 3 * * *` UTC) because Hobby accounts cannot schedule more than one run per day. `CRON_SECRET` is checked when set. A no-op Edge Function stub lives at `supabase/functions/agent-worker` so the worker can move off Next later.
 
 ## Scalability
 

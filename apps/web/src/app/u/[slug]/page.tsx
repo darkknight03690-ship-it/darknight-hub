@@ -11,6 +11,7 @@ import { publicObjectUrl } from "@/lib/media";
 import { mapPost, POST_SELECT } from "@/lib/posts";
 import { pageMeta } from "@/lib/meta";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export async function generateMetadata({ params }: PageProps<"/u/[slug]">) {
   const { slug } = await params;
@@ -30,6 +31,8 @@ export default async function ProfilePage({
   params,
   searchParams,
 }: PageProps<"/u/[slug]">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const { slug } = await params;
   const sp = await searchParams;
   const tab = typeof sp.tab === "string" ? sp.tab : "posts";

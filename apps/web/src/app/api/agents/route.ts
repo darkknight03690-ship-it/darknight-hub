@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase, createServiceSupabase } from "@/lib/supabase/server";
 import { sanitizeText } from "@/lib/sanitize";
+import { unconfiguredJson } from "@/lib/api";
 
 export async function POST(request: Request) {
+  const unconfigured = unconfiguredJson();
+  if (unconfigured) return unconfigured;
   const body = (await request.json()) as {
     name?: string;
     persona?: string;

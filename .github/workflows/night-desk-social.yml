@@ -35,6 +35,8 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
+      - name: Unconfigured pages and APIs
+        run: npm run test:unconfigured
 
   supabase-and-e2e:
     runs-on: ubuntu-latest

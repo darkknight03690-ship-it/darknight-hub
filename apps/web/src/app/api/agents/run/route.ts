@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { processAgentJob } from "@/lib/agents/run";
 import { createServerSupabase, createServiceSupabase } from "@/lib/supabase/server";
+import { unconfiguredJson } from "@/lib/api";
 
 export async function POST(request: Request) {
+  const unconfigured = unconfiguredJson();
+  if (unconfigured) return unconfigured;
   const body = (await request.json()) as { agentId?: string; jobId?: string; prompt?: string };
   const supabase = await createServerSupabase();
   const {

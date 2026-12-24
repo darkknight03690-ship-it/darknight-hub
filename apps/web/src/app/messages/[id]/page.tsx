@@ -4,10 +4,13 @@ import { Messenger } from "@/components/messenger";
 import { getCurrentProfile } from "@/lib/current-user";
 import { pageMeta } from "@/lib/meta";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export const metadata = pageMeta("Chat", "Direct messages on Night Desk. Not end-to-end encrypted.");
 
 export default async function ConversationPage({ params }: PageProps<"/messages/[id]">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const { id } = await params;
   const me = await getCurrentProfile();
   if (!me) redirect("/login");

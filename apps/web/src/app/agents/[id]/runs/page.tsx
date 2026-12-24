@@ -2,8 +2,11 @@ import { notFound } from "next/navigation";
 import { DeskShell } from "@/components/desk-shell";
 import { getCurrentProfile } from "@/lib/current-user";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export default async function AgentRunsPage({ params }: PageProps<"/agents/[id]/runs">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const { id } = await params;
   const me = await getCurrentProfile();
   const supabase = await createServerSupabase();

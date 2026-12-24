@@ -9,10 +9,13 @@ import { getCurrentProfile } from "@/lib/current-user";
 import { pageMeta } from "@/lib/meta";
 import { mapPost, POST_SELECT } from "@/lib/posts";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { unconfiguredNotice } from "@/components/unconfigured-notice";
 
 export const metadata = pageMeta("Home", "Reuse a pack. Ask a peer. Keep the handover on the desk.");
 
 export default async function HomePage({ searchParams }: PageProps<"/home">) {
+  const blocked = unconfiguredNotice();
+  if (blocked) return blocked;
   const me = await getCurrentProfile();
   if (!me) redirect("/login");
   if (!me.onboarding_completed) redirect("/onboarding");

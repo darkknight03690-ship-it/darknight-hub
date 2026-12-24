@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
-import { jsonError, readJson } from "@/lib/api";
+import { jsonError, readJson, unconfiguredJson } from "@/lib/api";
 import { profileUpdateSchema } from "@/lib/schemas";
 import { sanitizeText, sanitizeUrl } from "@/lib/sanitize";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export async function PATCH(request: Request) {
+  const unconfigured = unconfiguredJson();
+  if (unconfigured) return unconfigured;
   const supabase = await createServerSupabase();
   const {
     data: { user },
