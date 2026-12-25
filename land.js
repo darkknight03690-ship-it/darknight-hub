@@ -1,13 +1,9 @@
-/* Landing page: lantern sky, pinned night, framed snippets. Vanilla JS. Does not touch mascot.js. */
+/* Landing page: pinned night, framed snippets. Vanilla JS. Does not touch mascot.js. */
 (function () {
   "use strict";
   if (!document.body || !document.body.classList.contains("lp")) return;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fine = window.matchMedia && window.matchMedia("(pointer: fine)").matches && window.matchMedia("(hover: hover)").matches;
-  var canvas = document.getElementById("sky");
-  var ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
-  var stars = [];
-  var w = 0, h = 0, progress = 0;
 
   function viewSize() {
     var vv = window.visualViewport;
@@ -35,56 +31,7 @@
     return Math.max(0, Math.min(r.bottom, bot) - Math.max(r.top, 0));
   }
 
-  function resize() {
-    if (!canvas) return;
-    var vs = viewSize();
-    var dpr = window.devicePixelRatio || 1;
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
-    w = canvas.width = Math.round((canvas.clientWidth || vs.w) * dpr);
-    h = canvas.height = Math.round((canvas.clientHeight || vs.h) * dpr);
-    if (!stars.length) {
-      for (var i = 0; i < 80; i++) stars.push({ x: Math.random(), y: Math.random(), r: Math.random() });
-    }
-  }
-
-  function draw() {
-    if (!ctx) return;
-    ctx.clearRect(0, 0, w, h);
-    var dpr = window.devicePixelRatio || 1;
-    var cap = viewSize().w < 768 ? 10 : 22;
-    var n = reduce ? 3 : 1 + Math.floor(progress * cap);
-    ctx.fillStyle = "rgba(255,255,255,0.35)";
-    for (var s = 0; s < stars.length; s++) {
-      var st = stars[s];
-      ctx.globalAlpha = 0.15 + st.r * 0.25;
-      ctx.beginPath();
-      ctx.arc(st.x * w, st.y * h * 0.72, (0.6 + st.r) * dpr, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    for (var i = 0; i < n; i++) {
-      var x = (0.08 + (i * 0.37) % 0.84) * w;
-      var y = (0.12 + (i * 0.19) % 0.55) * h;
-      var rad = (3 + (i % 3)) * dpr;
-      var g = ctx.createRadialGradient(x, y, 0, x, y, rad * 8);
-      g.addColorStop(0, "rgba(20,195,112,0.55)");
-      g.addColorStop(1, "rgba(20,195,112,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, y, rad * 8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#14C370";
-      ctx.beginPath();
-      ctx.arc(x, y, rad, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
   function onScroll() {
-    var max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-    progress = Math.min(Math.max(window.scrollY / max, 0), 1);
-    if (!reduce) document.documentElement.style.setProperty("--dawn", progress.toFixed(3));
     var scenes = document.querySelectorAll(".scene");
     var mid = clearBottom() * 0.42;
     var active = null;
@@ -101,7 +48,6 @@
       }
     }
     if (!reduce) {
-      draw();
       parallax();
     }
   }
@@ -226,29 +172,10 @@
     }
   }
 
-  function spotlight() {
-    if (reduce || !fine) return;
-    document.addEventListener("pointermove", function (e) {
-      if (e.pointerType && e.pointerType !== "mouse") return;
-      var snip = e.target && e.target.closest ? e.target.closest(".snip") : null;
-      if (!snip) return;
-      var r = snip.getBoundingClientRect();
-      snip.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
-      snip.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
-    }, { passive: true });
-  }
-
-  resize();
   grids();
   splitHero();
   reveals();
   snips();
-  spotlight();
   onScroll();
-  draw();
-  window.addEventListener("resize", function () { resize(); draw(); }, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", function () { resize(); draw(); }, { passive: true });
-  }
 })();
