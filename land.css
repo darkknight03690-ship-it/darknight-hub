@@ -137,6 +137,7 @@
 .flow li{text-align:center;padding:12px 8px;min-height:44px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:14px;font-weight:650;display:flex;align-items:center;justify-content:center}
 .lp-final .join{margin-top:8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:none;border:0;padding:0;border-radius:0}
 .lp-final .join form{display:flex;flex-wrap:wrap;gap:10px;flex:1;min-width:240px}
+.lp-final .join form[hidden]{display:none!important}
 .dock{display:none;z-index:25}
 
 @media(min-width:1024px){

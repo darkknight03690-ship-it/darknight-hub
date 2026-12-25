@@ -74,6 +74,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: End-to-end
         working-directory: apps/web
+        env:
+          PROOF_DIR: ${{ runner.temp }}/night-desk-proof
         run: npm run test:e2e
       - name: Stop
         if: always()

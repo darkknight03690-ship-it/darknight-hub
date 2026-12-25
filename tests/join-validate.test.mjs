@@ -12,6 +12,7 @@ test("rejects missing and malformed emails", function () {
   assert.equal(validateEmail("not-an-email").ok, false);
   assert.equal(validateEmail("a@b").ok, false);
   assert.equal(validateEmail("ok@example.com").ok, true);
+  assert.equal(validateEmail("o'brien@example.com").ok, true);
 });
 
 test("honeypot is filled only when non-empty", function () {

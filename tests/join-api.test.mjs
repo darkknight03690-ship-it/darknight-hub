@@ -172,3 +172,117 @@ test("unsubscribe works from the emailed token", async function () {
   assert.equal((await res.json()).code, "unsubscribed");
   assert.equal((await store.listSignups())[0].status, "unsubscribed");
 });
+
+test("GET confirm is rejected so scanners cannot opt the address in", async function () {
+  const { handlers } = await setup();
+  const res = await handlers.handleConfirm(req("/api/confirm?token=abc", { method: "GET" }));
+  assert.equal(res.status, 405);
+});
+
+test("resend and duplicate keep the same unsubscribe token", async function () {
+  const { store, mailer, handlers } = await setup();
+  const payload = {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "stable@example.com" })
+  };
+  await handlers.handleJoin(req("/api/join", payload));
+  const firstUnsub = mailer.mailbox[0].text.match(/unsubscribed\.html\?token=([^\s]+)/)[1];
+  await handlers.handleJoin(req("/api/join", payload));
+  const resentUnsub = mailer.mailbox[1].text.match(/unsubscribed\.html\?token=([^\s]+)/)[1];
+  const confirmToken = mailer.mailbox[1].text.match(/confirm\.html\?token=([^\s]+)/)[1];
+  assert.equal(decodeURIComponent(resentUnsub), decodeURIComponent(firstUnsub));
+  const confirmed = await handlers.handleConfirm(req("/api/confirm", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token: decodeURIComponent(confirmToken) })
+  }));
+  assert.equal((await confirmed.json()).code, "confirmed");
+  const again = await handlers.handleConfirm(req("/api/confirm", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token: decodeURIComponent(confirmToken) })
+  }));
+  assert.equal(again.status, 200);
+  assert.equal((await again.json()).code, "already");
+  await handlers.handleJoin(req("/api/join", payload));
+  const alreadyUnsub = mailer.mailbox[mailer.mailbox.length - 1].text.match(/unsubscribed\.html\?token=([^\s]+)/)[1];
+  assert.equal(decodeURIComponent(alreadyUnsub), decodeURIComponent(firstUnsub));
+  assert.equal((await store.listSignups())[0].status, "confirmed");
+});
+
+test("apostrophe local-part is accepted", async function () {
+  const { store, handlers } = await setup();
+  const res = await handlers.handleJoin(req("/api/join", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "o'brien@example.com" })
+  }));
+  assert.equal(res.status, 200);
+  assert.equal((await store.listSignups())[0].email_norm, "o'brien@example.com");
+});
+
+test("admin export module resolves vercel-entry from api/admin", async function () {
+  await assert.doesNotReject(function () {
+    return import("../api/admin/export.js");
+  });
+});
+
+test("missing supabase credentials throw a not-configured error", async function () {
+  const { createSupabaseStore } = await import("../lib/join/store.js");
+  const prevUrl = process.env.SUPABASE_URL;
+  const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  try {
+    assert.throws(function () { createSupabaseStore(); }, /not configured/);
+  } finally {
+    if (prevUrl == null) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = prevUrl;
+    if (prevKey == null) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
+  }
+});
+
+test("already-blocked joins do not keep inserting rate events", async function () {
+  const { store, handlers } = await setup();
+  const prevEmail = process.env.JOIN_RATE_EMAIL_MAX;
+  const prevIp = process.env.JOIN_RATE_IP_MAX;
+  process.env.JOIN_RATE_EMAIL_MAX = "1";
+  process.env.JOIN_RATE_IP_MAX = "50";
+  try {
+    const payload = {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.40" },
+      body: JSON.stringify({ email: "blocked@example.com" })
+    };
+    const first = await handlers.handleJoin(req("/api/join", payload));
+    assert.equal(first.status, 200);
+    const second = await handlers.handleJoin(req("/api/join", payload));
+    assert.equal(second.status, 429);
+    const before = await store._db.query("select count(*)::int as n from public.desk_join_rate_events");
+    await handlers.handleJoin(req("/api/join", payload));
+    await handlers.handleJoin(req("/api/join", payload));
+    const after = await store._db.query("select count(*)::int as n from public.desk_join_rate_events");
+    assert.equal(after.rows[0].n, before.rows[0].n);
+  } finally {
+    process.env.JOIN_RATE_EMAIL_MAX = prevEmail;
+    process.env.JOIN_RATE_IP_MAX = prevIp;
+  }
+});
+
+test("createMailer requires MAIL_DRIVER outside test mode", async function () {
+  const { createMailer } = await import("../lib/join/mailer.js");
+  const prevDriver = process.env.MAIL_DRIVER;
+  const prevTest = process.env.JOIN_TEST_MODE;
+  delete process.env.MAIL_DRIVER;
+  delete process.env.JOIN_TEST_MODE;
+  try {
+    assert.throws(function () { createMailer(); }, /MAIL_DRIVER/);
+  } finally {
+    if (prevDriver == null) delete process.env.MAIL_DRIVER;
+    else process.env.MAIL_DRIVER = prevDriver;
+    if (prevTest == null) delete process.env.JOIN_TEST_MODE;
+    else process.env.JOIN_TEST_MODE = prevTest;
+  }
+});
