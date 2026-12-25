@@ -1,9 +1,12 @@
 /* Landing page — GitHub-style framed snippets. Colour tokens stay in styles.css. */
-.lp{--display:"Palatino Linotype",Palatino,"Iowan Old Style","Times New Roman",Georgia,serif}
+/* Unified with labs.darknight.online: Inter 900 display type, labs palette. */
+.lp{--display:Inter,system-ui,sans-serif}
 .lp h1,.lp h2,.lp em.accent{
-  font-family:var(--display);font-weight:500;letter-spacing:-.03em
+  font-family:Inter,system-ui,sans-serif;font-weight:900;letter-spacing:-.04em
 }
-.lp em.accent{font-style:italic;font-weight:500;color:var(--green);-webkit-text-fill-color:currentColor}
+.lp em.accent{font-style:normal;font-weight:900;color:#00c853;-webkit-text-fill-color:currentColor}
+.lp h1{letter-spacing:-.045em}
+.lp h2{font-weight:850;letter-spacing:-.04em}
 .lp .nav{position:sticky;z-index:20}
 .lp main,.lp .foot{position:relative;z-index:1}
 .lp{min-height:100vh;min-height:100dvh;background:var(--bg)}
@@ -11,7 +14,7 @@
 
 .lp .hero,.lp-hero{padding:56px 0 36px;overflow-x:clip;overflow-y:visible}
 .lp-hero .hero-in{align-items:start}
-.lp h1{max-width:14em;font-size:clamp(36px,6vw,64px);line-height:1.05}
+.lp h1{max-width:14em;font-size:clamp(44px,6.6vw,80px);line-height:1.02}
 .trust{margin-top:22px;font-size:13px;color:var(--dim);max-width:var(--measure)}
 .rail-kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 14px;font-weight:700}
 .hero-times,.snip-times{list-style:none;margin:0;padding:0}
@@ -33,8 +36,7 @@
 /* Framed product-UI snippets */
 .snip{
   margin:0;position:relative;overflow:hidden;
-  background:#111;border:1px solid var(--line);border-radius:16px;
-  box-shadow:0 28px 64px -32px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.04);
+  background:#101010;border:1px solid #202020;border-radius:20px;
   min-height:0;
 }
 .snip-bar{
@@ -147,12 +149,12 @@
   .lp-hero{padding:36px 0 24px}
   .lp .block{padding:44px 0}
   .flow{grid-template-columns:repeat(2,1fr)}
-  .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(14,14,14,.92);border-top:1px solid var(--line);justify-content:center}
+  .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(5,5,5,.92);border-top:1px solid var(--line);justify-content:center}
   .dock .btn{width:100%;max-width:480px;min-height:44px}
   .lp{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   .snip-hero{min-height:0}
   .hero-times li,.snip-times li{padding:8px 0;min-height:36px}
-  .lp .nav{background:#121212}
+  .lp .nav{background:#050505}
 }
 
 @media(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference){
@@ -215,7 +217,7 @@
     50%{box-shadow:inset 3px 0 0 var(--green),0 0 0 1px var(--green-line)}
   }
   .snip.is-play .ver-list .on{animation:lp-ver 2.8s ease-in-out infinite}
-  @keyframes lp-ver{0%,100%{background:var(--green-soft)}50%{background:rgba(20,195,112,.28)}}
+  @keyframes lp-ver{0%,100%{background:var(--green-soft)}50%{background:rgba(0,200,83,.28)}}
 
   .snip.is-play .flame{animation:lp-flame 2.4s ease-in-out infinite}
   @keyframes lp-flame{

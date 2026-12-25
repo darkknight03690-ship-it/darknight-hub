@@ -3,12 +3,12 @@
   position:fixed;top:0;left:0;pointer-events:none;z-index:60;border-radius:50%;
   opacity:0;margin:0;
 }
-.nd-cursor{width:8px;height:8px;background:#14C370}
-.nd-cursor-ring{width:34px;height:34px;border:1px solid rgba(20,195,112,.45);background:transparent}
+.nd-cursor{width:8px;height:8px;background:#00c853}
+.nd-cursor-ring{width:34px;height:34px;border:1px solid rgba(0,200,83,.45);background:transparent}
 
 @media(pointer:fine) and (hover:hover){
   html.nd-cursor-on .nd-cursor,html.nd-cursor-on .nd-cursor-ring{opacity:1}
-  html.nd-cursor-on .nd-cursor-ring.is-hot{border-color:rgba(20,195,112,.9)}
+  html.nd-cursor-on .nd-cursor-ring.is-hot{border-color:rgba(0,230,118,.9)}
   html.nd-cursor-on body,html.nd-cursor-on a,html.nd-cursor-on button{cursor:none}
   html.nd-cursor-on input,html.nd-cursor-on textarea,html.nd-cursor-on select{cursor:text}
   html.nd-cursor-on .card{
@@ -37,7 +37,7 @@
   .nd-live .page-hero .lead{animation:nd-in .65s .12s cubic-bezier(.2,.72,.18,1) both}
   .nd-live .btn{transition:background .15s,border-color .15s,color .15s,transform .12s,box-shadow .15s}
   .nd-live .nav-links a{transition:color .2s,background .2s}
-  .nd-live .nav-links a:hover{background:rgba(20,195,112,.1)}
+  .nd-live .nav-links a:hover{background:rgba(0,200,83,.1)}
   .nd-live .link{
     text-decoration:none;
     background-image:linear-gradient(currentColor,currentColor);
@@ -69,3 +69,6 @@
   .nd-cursor,.nd-cursor-ring{display:none!important}
   html.nd-cursor-on body,html.nd-cursor-on a,html.nd-cursor-on button{cursor:auto}
 }
+
+/* Unified with labs.darknight.online: custom cursor dot and ring never shown. */
+.nd-cursor,.nd-cursor-ring{display:none!important}

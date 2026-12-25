@@ -49,7 +49,7 @@
   var lastCard = null, lastBtn = null, running = false, hoveringUi = false;
   var hero = document.querySelector(".hero");
 
-  root.classList.add("nd-cursor-on");
+  /* Unified with labs.darknight.online: native cursor, no custom cursor dot/ring. */
   var cursor = document.createElement("div");
   cursor.className = "nd-cursor";
   cursor.setAttribute("aria-hidden", "true");
