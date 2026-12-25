@@ -35,10 +35,6 @@
         '<g class="nd-mascot-heart" opacity="0">' +
           '<path d="M38.2 7.2 C38.2 5.6 39.6 4.6 40.8 5.8 C42 4.6 43.4 5.6 43.4 7.2 C43.4 10.2 40.8 12.6 40.8 12.6 C40.8 12.6 38.2 10.2 38.2 7.2Z" fill="#FF6B8A"/>' +
         "</g>" +
-        '<g class="nd-mascot-sparkle" opacity="0">' +
-          '<path d="M7.2 8 L8.15 11.05 L11.2 12 L8.15 12.95 L7.2 16 L6.25 12.95 L3.2 12 L6.25 11.05Z" fill="#FFF6A3"/>' +
-          '<path d="M40.6 22 L41.2 23.9 L43.1 24.5 L41.2 25.1 L40.6 27 L40 25.1 L38.1 24.5 L40 23.9Z" fill="#FFF6A3"/>' +
-        "</g>" +
         '<g class="nd-mascot-sleepy" opacity="0">' +
           '<path d="M17.9 22.5 Q19.4 24.6 20.9 22.5" fill="none" stroke="' + SLIT + '" stroke-width="1.55" stroke-linecap="round"/>' +
           '<path d="M28.7 22.5 Q30.2 24.6 31.7 22.5" fill="none" stroke="' + SLIT + '" stroke-width="1.55" stroke-linecap="round"/>' +
@@ -345,7 +341,7 @@
       state.eyesHappy.setAttribute("opacity", Math.max(0, Math.min(1, pose.happy)).toFixed(3));
       state.heart.setAttribute("opacity", Math.max(0, Math.min(1, pose.heart)).toFixed(3));
       state.heart.setAttribute("transform", "translate(0 " + pose.heartY.toFixed(3) + ")");
-      state.sparkle.setAttribute("opacity", Math.max(0, Math.min(1, pose.sparkle)).toFixed(3));
+      if (state.sparkle) state.sparkle.setAttribute("opacity", Math.max(0, Math.min(1, pose.sparkle)).toFixed(3));
       if (state.sleepyEl) {
         var sleep = state.sleepy || 0;
         state.sleepyEl.setAttribute("opacity", sleep.toFixed(3));
@@ -679,8 +675,6 @@
       wrap.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + "," + sc.toFixed(4) + ")";
       host.style.transform = "scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
 
-      var dawn = parseFloat(document.documentElement.style.getPropertyValue("--dawn") || "0") || 0;
-      wrap.style.filter = (mood === "dawn" || dawn > 0.55) ? "brightness(" + (1 + dawn * 0.22).toFixed(3) + ")" : "";
 
       if (!out || (bubbleUntil && now > bubbleUntil)) {
         bubble.classList.remove("is-on");

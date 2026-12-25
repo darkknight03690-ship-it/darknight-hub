@@ -120,7 +120,6 @@
   width:10px;height:10px;
   border-radius:50%;
   background:#14C370;
-  box-shadow:0 0 14px #14C370;
   opacity:0;
   transform:scale(.4);
   pointer-events:none;
@@ -130,7 +129,7 @@
   transform:none;
 }
 .nd-buddy.is-dawn{
-  filter:brightness(1.12);
+  filter:none;
 }
 .nd-buddy.is-worry .nd-mascot--brand{
   animation:none;

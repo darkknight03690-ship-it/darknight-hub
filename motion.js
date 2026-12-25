@@ -1,4 +1,4 @@
-/* Night Desk motion — pointer glow, card tilt, magnetic buttons, reveals. Does not touch mascot.js. */
+/* Night Desk motion — card tilt, magnetic buttons, reveals. Does not touch mascot.js. */
 (function () {
   "use strict";
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -50,11 +50,6 @@
   var hero = document.querySelector(".hero");
 
   root.classList.add("nd-cursor-on");
-  var spot = document.createElement("div");
-  spot.className = "nd-spot";
-  spot.setAttribute("aria-hidden", "true");
-  document.body.appendChild(spot);
-
   var cursor = document.createElement("div");
   cursor.className = "nd-cursor";
   cursor.setAttribute("aria-hidden", "true");
@@ -83,8 +78,6 @@
     cy += (my - cy) * 0.2;
     rx += (mx - rx) * 0.12;
     ry += (my - ry) * 0.12;
-    root.style.setProperty("--spot-x", cx.toFixed(1) + "px");
-    root.style.setProperty("--spot-y", cy.toFixed(1) + "px");
     if (hero) {
       hero.style.setProperty("--grid-x", ((mx / window.innerWidth - 0.5) * 14).toFixed(1) + "px");
       hero.style.setProperty("--grid-y", ((my / Math.max(window.innerHeight, 1) - 0.3) * 8).toFixed(1) + "px");
