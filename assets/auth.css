@@ -1,0 +1,90 @@
+/* Dark Night member auth + workspace. Obsidian and emerald. */
+[hidden]{display:none!important}
+html.auth-pending body{visibility:hidden}
+
+.nav-auth{display:flex;align-items:center;gap:6px;flex:none}
+.nav-auth .nav-signin{color:var(--muted,#a3a3a3);text-decoration:none;font-size:14px;font-weight:500;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;background:none;border:0;font-family:inherit;cursor:pointer}
+.nav-auth .nav-signin:hover{color:#00c853}
+@media (max-width:760px){
+  .nav-auth{margin-left:auto}
+  .nav .nav-in > .btn.sm[href="#join"]{display:none}
+}
+
+.auth-body{min-height:100vh;display:flex;flex-direction:column;background:#050505;color:#f2f2f2}
+.auth-top{display:flex;align-items:center;justify-content:space-between;padding:22px 28px}
+.dn-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#f2f2f2}
+.dn-mark{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#0d0e11;border:1px solid #1f2329;color:#00c853;font-weight:800;font-size:15px;letter-spacing:-.02em}
+.dn-name{font-weight:700;font-size:17px;letter-spacing:-.02em}
+.auth-top .back{color:#a3a3a3;text-decoration:none;font-size:14px}
+.auth-top .back:hover{color:#00c853}
+
+.auth-main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px 56px}
+.auth-card{width:100%;max-width:440px;background:#0d0e11;border:1px solid #1c1f24;border-radius:20px;padding:32px 32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.auth-card h1{margin:0 0 6px;font-size:26px;font-weight:600;letter-spacing:-.025em;line-height:1.2}
+.auth-sub{margin:0 0 22px;color:#a3a3a3;font-size:14.5px}
+
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#050505;border:1px solid #1c1f24;border-radius:12px;margin-bottom:24px}
+.auth-tabs button{appearance:none;border:0;background:transparent;color:#a3a3a3;font:inherit;font-size:14px;font-weight:500;padding:10px 12px;border-radius:9px;cursor:pointer;min-height:42px}
+.auth-tabs button[aria-selected="true"]{background:#0d0e11;color:#f2f2f2;box-shadow:inset 0 0 0 1px #23272e}
+.auth-tabs button:hover{color:#f2f2f2}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13.5px;color:#d6d6d6;margin-bottom:7px;font-weight:500}
+.field .row{display:flex;justify-content:space-between;align-items:baseline}
+.field input{width:100%;background:#050505;border:1px solid #23272e;border-radius:11px;color:#f2f2f2;font:inherit;font-size:15px;padding:12px 14px;min-height:46px;outline:none;transition:border-color .15s}
+.field input::placeholder{color:#5f636b}
+.field input:focus{border-color:#00c853;box-shadow:0 0 0 3px rgba(0,200,83,.15)}
+.field input[aria-invalid="true"]{border-color:#ff6b6b}
+.field-error{display:block;min-height:0;color:#ff8a8a;font-size:12.5px;margin-top:6px}
+.field-error:empty{display:none}
+.hint{color:#8a8a8a;font-size:12.5px;margin-top:6px}
+.link{color:#00c853;text-decoration:none;font-size:13px;background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
+.link:hover{text-decoration:underline}
+
+.auth-submit{width:100%;margin-top:6px;background:#00c853;color:#03140a;border:0;border-radius:11px;font:inherit;font-size:15px;font-weight:600;padding:13px 18px;min-height:48px;cursor:pointer}
+.auth-submit:hover{background:#00e676}
+.auth-submit:disabled{opacity:.6;cursor:progress}
+.auth-alt{margin:18px 0 0;text-align:center;color:#a3a3a3;font-size:13.5px}
+
+.auth-banner{border-radius:11px;padding:11px 14px;font-size:13.5px;margin-bottom:18px;line-height:1.45}
+.auth-banner.error{background:#1a0b0b;border:1px solid #4a1d1d;color:#ffb3b3}
+.auth-banner.success{background:#07150c;border:1px solid #14532d;color:#9ff0bd}
+
+.auth-done{text-align:center;padding:8px 0 4px}
+.auth-done .done-icon{width:56px;height:56px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;background:#07150c;border:1px solid #14532d;color:#00c853}
+.auth-done h2{margin:0 0 8px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.auth-done p{margin:0 0 18px;color:#a3a3a3;font-size:14.5px}
+.auth-foot{padding:0 28px 22px;text-align:center;color:#6b6f76;font-size:12.5px}
+.auth-foot a{color:#8a8a8a;text-decoration:none;margin:0 8px}
+.auth-foot a:hover{color:#00c853}
+
+/* workspace */
+.ws-main{padding:40px 0 72px}
+.ws-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.ws-kicker{color:#00c853;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px;font-weight:600}
+.ws-head h1{margin:0;font-size:32px;font-weight:600;letter-spacing:-.03em}
+.ws-head p{margin:8px 0 0;color:#a3a3a3}
+.ws-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr);gap:18px}
+.ws-card{background:#0d0e11;border:1px solid #1c1f24;border-radius:18px;padding:24px}
+.ws-card h2{margin:0 0 16px;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.ws-dl{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;margin:0;font-size:14px}
+.ws-dl dt{color:#8a8a8a}
+.ws-dl dd{margin:0;color:#f2f2f2;text-align:right;word-break:break-word}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:500}
+.pill.ok{background:#07150c;color:#00e676;border:1px solid #14532d}
+.pill.warn{background:#1a1408;color:#f5c26b;border:1px solid #4a3a14}
+.launch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.launch a,.launch button{display:flex;flex-direction:column;gap:8px;text-align:left;background:#050505;border:1px solid #1c1f24;border-radius:14px;padding:18px;color:#f2f2f2;text-decoration:none;font:inherit;cursor:pointer;min-height:132px}
+.launch a:hover,.launch button:hover{border-color:#14532d}
+.launch .ico{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:#07150c;color:#00c853;border:1px solid #14532d}
+.launch strong{font-weight:600;font-size:15px}
+.launch span.d{color:#8a8a8a;font-size:13px;line-height:1.4}
+.ws-profile{margin-top:18px}
+@media (max-width:860px){.ws-grid{grid-template-columns:1fr}.launch{grid-template-columns:1fr}}
+
+/* keep the home header on one row after adding Sign in / Get started */
+@media (min-width:1100px){
+  body[data-page="home"] .nav-links{flex-wrap:nowrap}
+  body[data-page="home"] .nav-links a{padding:10px 9px;white-space:nowrap}
+  body[data-page="home"] .nav-in{gap:12px}
+}

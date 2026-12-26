@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="land.css">
+<link rel="stylesheet" href="assets/auth.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -76,6 +77,12 @@
       <a href="developers.html">Open source</a>
       <a href="https://labs.darknight.online">Labs</a>
     </nav>
+    <div class="nav-auth" data-auth-nav>
+      <a class="nav-signin" data-auth-when="out" href="auth.html">Sign in</a>
+      <a class="btn sm" data-auth-when="out" href="auth.html#signup">Get started</a>
+      <a class="nav-signin" data-auth-when="in" href="app.html" hidden>Workspace</a>
+      <button class="btn sm ghost" data-auth-when="in" data-auth-signout type="button" hidden>Sign out</button>
+    </div>
     <a class="btn sm" href="#join">Join the desk</a>
   </div>
 </header>
@@ -437,7 +444,9 @@
 <script type="module" src="js/boot.js"></script>
 <script src="motion.js"></script>
 <script src="land.js"></script>
+<script src="assets/auth.js" defer></script>
 <script src="join-config.js"></script>
 <script src="join.js"></script>
+<script src="assets/smoke.js" defer></script>
 </body>
 </html>

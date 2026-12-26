@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Workspace · Dark Night</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="assets/auth.css">
+</head>
+<script>document.documentElement.classList.add("auth-pending");</script>
+<body data-auth-page="app" data-page="workspace">
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="dn-brand" href="index.html"><span class="dn-mark" aria-hidden="true">DN</span><span class="dn-name">Dark Night</span></a>
+    <nav class="nav-links" aria-label="Workspace">
+      <a href="index.html">Night Desk</a>
+      <a href="toolkits.html">Toolkits</a>
+      <a href="https://labs.darknight.online">Labs</a>
+    </nav>
+    <div class="nav-auth">
+      <button class="nav-signin" type="button" data-auth-signout>Sign out</button>
+    </div>
+  </div>
+</header>
+<main id="main" class="ws-main">
+  <div class="wrap">
+    <div class="ws-head">
+      <div>
+        <p class="ws-kicker">Member workspace</p>
+        <h1 id="ws-hello">Welcome</h1>
+        <p>Your private Dark Night workspace.</p>
+      </div>
+    </div>
+    <div class="ws-grid">
+      <section class="ws-card" aria-labelledby="ws-account-h">
+        <h2 id="ws-account-h">Your account</h2>
+        <dl class="ws-dl">
+          <dt>Name</dt><dd id="ws-name">—</dd>
+          <dt>Email</dt><dd id="ws-email">—</dd>
+          <dt>Email status</dt><dd><span class="pill" id="ws-verified">—</span></dd>
+          <dt>Sign-in method</dt><dd id="ws-provider">—</dd>
+          <dt>Member since</dt><dd id="ws-since">—</dd>
+          <dt>Session expires</dt><dd id="ws-expiry">—</dd>
+        </dl>
+      </section>
+      <section class="ws-card" aria-labelledby="ws-launch-h">
+        <h2 id="ws-launch-h">Quick launch</h2>
+        <div class="launch">
+          <a href="https://labs.darknight.online">
+            <span class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/></svg></span>
+            <strong>Dark Night Labs</strong><span class="d">Experiments, prototypes and builds in progress.</span>
+          </a>
+          <a href="toolkits.html">
+            <span class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <strong>Tools</strong><span class="d">Consulting toolkits, templates and libraries.</span>
+          </a>
+          <a href="#profile">
+            <span class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+            <strong>Profile settings</strong><span class="d">Review your details and account security.</span>
+          </a>
+        </div>
+      </section>
+    </div>
+    <section class="ws-card ws-profile" id="profile" aria-labelledby="ws-profile-h">
+      <h2 id="ws-profile-h">Profile settings</h2>
+      <p style="margin:0 0 16px;color:#a3a3a3;font-size:14px">Your session stays active on this device until you sign out or it expires. To change your password, use the reset link sent to your email.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn sm" type="button" data-auth-signout id="ws-signout">Sign out</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="assets/auth.js" defer></script>
+<script src="assets/smoke.js" defer></script>
+</body>
+</html>
